@@ -14,6 +14,8 @@ import { Edit2, Save, X, CheckCircle, XCircle, Trash2, UserPlus, KeyRound } from
 import { UserTypeSelect } from "./UserTypeSelect";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
+import { tr } from "@/i18n/lang";
+import { useLanguage } from "@/i18n/LanguageProvider";
 
 interface EditableUser {
   id: string;
@@ -52,6 +54,7 @@ export const UserTable = ({
   onSendPasswordReset,
   onToggleInterview,
 }: UserTableProps) => {
+  useLanguage();
   return (
     <Table>
       <TableHeader>
@@ -61,7 +64,7 @@ export const UserTable = ({
           <TableHead>Password</TableHead>
           <TableHead>Type</TableHead>
           <TableHead>Status</TableHead>
-          <TableHead>模拟面试</TableHead>
+          <TableHead>{tr("模拟面试", "Mock interview")}</TableHead>
           <TableHead>School</TableHead>
           <TableHead>Joined</TableHead>
           <TableHead className="w-[100px]">Actions</TableHead>
@@ -100,7 +103,7 @@ export const UserTable = ({
                   onChange={(e) => onFormChange('password', e.target.value)}
                   className="w-full"
                   type="password"
-                  placeholder="新密码"
+                  placeholder={tr("新密码", "New password")}
                 />
               ) : (
                 '********'
@@ -146,14 +149,14 @@ export const UserTable = ({
                     checked={!!user.mock_interview_enabled}
                     onCheckedChange={(v) => onToggleInterview?.(user.id, v)}
                     disabled={!onToggleInterview}
-                    aria-label={`模拟面试：${user.full_name || user.email || ''}`}
+                    aria-label={tr(`模拟面试：${user.full_name || user.email || ''}`, `Mock interview: ${user.full_name || user.email || ''}`)}
                   />
                   <span className={user.mock_interview_enabled ? 'text-foreground' : 'text-muted-foreground'}>
-                    {user.mock_interview_enabled ? '已开通' : '未开通'}
+                    {user.mock_interview_enabled ? tr('已开通', 'On') : tr('未开通', 'Off')}
                   </span>
                 </label>
               ) : (
-                <span className="text-sm text-muted-foreground">始终可用</span>
+                <span className="text-sm text-muted-foreground">{tr("始终可用", "Always on")}</span>
               )}
             </TableCell>
             <TableCell>{user.school || 'N/A'}</TableCell>
@@ -204,8 +207,8 @@ export const UserTable = ({
                         variant="ghost"
                         size="icon"
                         onClick={() => onSendPasswordReset(user.id, user.full_name, user.email)}
-                        title="发送重置密码邮件"
-                        aria-label="发送重置密码邮件"
+                        title={tr("发送重置密码邮件", "Send password reset email")}
+                        aria-label={tr("发送重置密码邮件", "Send password reset email")}
                       >
                         <KeyRound className="h-4 w-4" />
                       </Button>

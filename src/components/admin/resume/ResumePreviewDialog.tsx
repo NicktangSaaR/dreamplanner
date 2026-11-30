@@ -10,6 +10,8 @@ import { toast } from "sonner";
 import { Sparkles, Save, Copy, Check } from "lucide-react";
 import { ResumeRequest, ResumeData } from "./types";
 import ReactMarkdown from "react-markdown";
+import { tr } from "@/i18n/lang";
+import { useLanguage } from "@/i18n/LanguageProvider";
 
 interface ResumePreviewDialogProps {
   request: ResumeRequest;
@@ -18,6 +20,7 @@ interface ResumePreviewDialogProps {
 }
 
 export default function ResumePreviewDialog({ request, open, onOpenChange }: ResumePreviewDialogProps) {
+  useLanguage();
   const [editedResume, setEditedResume] = useState<string>("");
   const [copied, setCopied] = useState(false);
   const queryClient = useQueryClient();
@@ -57,7 +60,7 @@ export default function ResumePreviewDialog({ request, open, onOpenChange }: Res
   // Generate resume mutation
   const generateMutation = useMutation({
     mutationFn: async () => {
-      if (!resumeData) throw new Error("没有简历数据");
+      if (!resumeData) throw new Error(tr("没有简历数据", "No resume data"));
       
       const { data, error } = await supabase.functions.invoke("generate-resume", {
         body: { resumeData },
@@ -84,10 +87,10 @@ export default function ResumePreviewDialog({ request, open, onOpenChange }: Res
       queryClient.invalidateQueries({ queryKey: ["resume-data", request.id] });
       queryClient.invalidateQueries({ queryKey: ["resume-requests"] });
       
-      toast.success("简历生成成功！");
+      toast.success(tr("简历生成成功！", "Resume generated!"));
     },
     onError: (error) => {
-      toast.error("生成失败: " + error.message);
+      toast.error(tr("生成失败: ", "Couldn't generate: ") + error.message);
     },
   });
 
@@ -102,10 +105,10 @@ export default function ResumePreviewDialog({ request, open, onOpenChange }: Res
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["resume-data", request.id] });
-      toast.success("保存成功");
+      toast.success(tr("保存成功", "Saved"));
     },
     onError: () => {
-      toast.error("保存失败");
+      toast.error(tr("保存失败", "Couldn't save"));
     },
   });
 
@@ -119,13 +122,13 @@ export default function ResumePreviewDialog({ request, open, onOpenChange }: Res
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl max-h-[90vh]">
         <DialogHeader>
-          <DialogTitle>简历预览 - {request.student?.full_name}</DialogTitle>
+          <DialogTitle>{tr("简历预览 -", "Resume preview -")} {request.student?.full_name}</DialogTitle>
         </DialogHeader>
         
         {isLoading ? (
-          <div className="py-8 text-center text-muted-foreground">加载中...</div>
+          <div className="py-8 text-center text-muted-foreground">{tr("加载中...", "Loading...")}</div>
         ) : !resumeData ? (
-          <div className="py-8 text-center text-muted-foreground">学生尚未填写简历信息</div>
+          <div className="py-8 text-center text-muted-foreground">{tr("学生尚未填写简历信息", "The student hasn't filled in the resume form yet")}</div>
         ) : (
           <div className="space-y-4">
             <div className="flex gap-2">
@@ -134,7 +137,7 @@ export default function ResumePreviewDialog({ request, open, onOpenChange }: Res
                 disabled={generateMutation.isPending}
               >
                 <Sparkles className="mr-2 h-4 w-4" />
-                {generateMutation.isPending ? "生成中..." : "AI生成简历"}
+                {generateMutation.isPending ? tr("生成中...", "Generating...") : tr("AI生成简历", "Generate with AI")}
               </Button>
               {editedResume && (
                 <>
@@ -144,11 +147,11 @@ export default function ResumePreviewDialog({ request, open, onOpenChange }: Res
                     disabled={saveMutation.isPending}
                   >
                     <Save className="mr-2 h-4 w-4" />
-                    保存修改
+                    {tr("保存修改", "Save changes")}
                   </Button>
                   <Button variant="outline" onClick={handleCopy}>
                     {copied ? <Check className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}
-                    {copied ? "已复制" : "复制"}
+                    {copied ? tr("已复制", "Copied") : tr("复制", "Copy")}
                   </Button>
                 </>
               )}
@@ -156,9 +159,9 @@ export default function ResumePreviewDialog({ request, open, onOpenChange }: Res
             
             <Tabs defaultValue="preview" className="w-full">
               <TabsList>
-                <TabsTrigger value="preview">预览</TabsTrigger>
-                <TabsTrigger value="edit">编辑</TabsTrigger>
-                <TabsTrigger value="data">原始数据</TabsTrigger>
+                <TabsTrigger value="preview">{tr("预览", "Preview")}</TabsTrigger>
+                <TabsTrigger value="edit">{tr("编辑", "Edit")}</TabsTrigger>
+                <TabsTrigger value="data">{tr("原始数据", "Raw data")}</TabsTrigger>
               </TabsList>
               
               <TabsContent value="preview">
@@ -169,7 +172,7 @@ export default function ResumePreviewDialog({ request, open, onOpenChange }: Res
                     </div>
                   ) : (
                     <div className="text-center text-muted-foreground py-8">
-                      点击"AI生成简历"按钮生成简历
+                      {tr("点击「AI生成简历」按钮生成简历", "Click \"Generate with AI\" to create the resume")}
                     </div>
                   )}
                 </ScrollArea>
@@ -179,7 +182,7 @@ export default function ResumePreviewDialog({ request, open, onOpenChange }: Res
                 <Textarea
                   value={editedResume}
                   onChange={(e) => setEditedResume(e.target.value)}
-                  placeholder="生成的简历会显示在这里，可以直接修改…"
+                  placeholder={tr("生成的简历会显示在这里，可以直接修改…", "The generated resume appears here and can be edited…")}
                   className="h-[500px] font-mono text-sm"
                 />
               </TabsContent>

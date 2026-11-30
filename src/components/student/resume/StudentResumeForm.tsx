@@ -17,6 +17,8 @@ import {
   ResumeUploadError, emptyResume, loadResumeContext, mergeImported, optimizeResume, prefillFromProfile, uploadAndImport,
   type ResumeContext,
 } from "./resumeApi";
+import { tr } from "@/i18n/lang";
+import { useLanguage } from "@/i18n/LanguageProvider";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const db = supabase as any;
@@ -24,55 +26,55 @@ const db = supabase as any;
 type ListKey = "education" | "work_experience" | "activities" | "projects" | "awards";
 type Field = { key: string; label: string; kind?: "month" | "text" | "area"; placeholder?: string; wide?: boolean };
 
-const SECTIONS: Record<ListKey, { item: string; add: string; blank: () => Record<string, unknown>; fields: Field[] }> = {
+const sections = (): Record<ListKey, { item: string; add: string; blank: () => Record<string, unknown>; fields: Field[] }> => ({
   education: {
-    item: "教育经历", add: "添加教育经历",
+    item: tr("教育经历", "Education"), add: tr("添加教育经历", "Add education"),
     blank: () => ({ school: "", degree: "", field: "", startDate: "", endDate: "", gpa: "", description: "" }),
     fields: [
-      { key: "school", label: "学校名称 *" }, { key: "degree", label: "学位/学历", placeholder: "如：高中、本科、硕士" },
-      { key: "field", label: "专业方向" }, { key: "gpa", label: "GPA", placeholder: "如：3.8/4.0" },
-      { key: "startDate", label: "开始时间", kind: "month" }, { key: "endDate", label: "结束时间", kind: "month" },
-      { key: "description", label: "描述", kind: "area", placeholder: "相关课程、成就等", wide: true },
+      { key: "school", label: tr("学校名称 *", "School *") }, { key: "degree", label: tr("学位/学历", "Degree / level"), placeholder: tr("如：高中、本科、硕士", "e.g. High school, Bachelor's, Master's") },
+      { key: "field", label: tr("专业方向", "Field of study") }, { key: "gpa", label: "GPA", placeholder: tr("如：3.8/4.0", "e.g. 3.8/4.0") },
+      { key: "startDate", label: tr("开始时间", "Start"), kind: "month" }, { key: "endDate", label: tr("结束时间", "End"), kind: "month" },
+      { key: "description", label: tr("描述", "Description"), kind: "area", placeholder: tr("相关课程、成就等", "Relevant courses, achievements, etc."), wide: true },
     ],
   },
   work_experience: {
-    item: "工作/实习经历", add: "添加工作/实习经历",
+    item: tr("工作/实习经历", "Work / internships"), add: tr("添加工作/实习经历", "Add work / internship"),
     blank: () => ({ company: "", position: "", startDate: "", endDate: "", description: "", achievements: [] }),
     fields: [
-      { key: "company", label: "公司/组织名称 *" }, { key: "position", label: "职位 *" },
-      { key: "startDate", label: "开始时间", kind: "month" }, { key: "endDate", label: "结束时间", kind: "month" },
-      { key: "description", label: "工作内容与成果", kind: "area", placeholder: "每行一条：做了什么、结果如何（尽量有数字）", wide: true },
+      { key: "company", label: tr("公司/组织名称 *", "Company / organization *") }, { key: "position", label: tr("职位 *", "Position *") },
+      { key: "startDate", label: tr("开始时间", "Start"), kind: "month" }, { key: "endDate", label: tr("结束时间", "End"), kind: "month" },
+      { key: "description", label: tr("工作内容与成果", "What you did and the results"), kind: "area", placeholder: tr("每行一条：做了什么、结果如何（尽量有数字）", "One per line: what you did and the result (with numbers where possible)"), wide: true },
     ],
   },
   activities: {
-    item: "课外活动", add: "添加课外活动",
+    item: tr("课外活动", "Activities"), add: tr("添加课外活动", "Add activity"),
     blank: () => ({ name: "", role: "", startDate: "", endDate: "", description: "" }),
     fields: [
-      { key: "name", label: "活动名称 *", placeholder: "活动/组织名称" }, { key: "role", label: "角色/职位" },
-      { key: "startDate", label: "开始时间", kind: "month" }, { key: "endDate", label: "结束时间", kind: "month" },
-      { key: "description", label: "活动描述", kind: "area", placeholder: "描述你的参与和贡献…", wide: true },
+      { key: "name", label: tr("活动名称 *", "Activity *"), placeholder: tr("活动/组织名称", "Activity / organization name") }, { key: "role", label: tr("角色/职位", "Role / position") },
+      { key: "startDate", label: tr("开始时间", "Start"), kind: "month" }, { key: "endDate", label: tr("结束时间", "End"), kind: "month" },
+      { key: "description", label: tr("活动描述", "Description"), kind: "area", placeholder: tr("描述你的参与和贡献…", "Describe your involvement and contribution…"), wide: true },
     ],
   },
   projects: {
-    item: "科研/项目经历", add: "添加科研/项目经历",
+    item: tr("科研/项目经历", "Research / projects"), add: tr("添加科研/项目经历", "Add research / project"),
     blank: () => ({ name: "", role: "", startDate: "", endDate: "", description: "", technologies: [] }),
     fields: [
-      { key: "name", label: "项目名称 *" }, { key: "role", label: "角色" },
-      { key: "startDate", label: "开始时间", kind: "month" }, { key: "endDate", label: "结束时间", kind: "month" },
-      { key: "description", label: "内容与成果", kind: "area", placeholder: "研究问题、方法、你的贡献、产出（论文/报告/获奖）", wide: true },
+      { key: "name", label: tr("项目名称 *", "Project *") }, { key: "role", label: tr("角色", "Role") },
+      { key: "startDate", label: tr("开始时间", "Start"), kind: "month" }, { key: "endDate", label: tr("结束时间", "End"), kind: "month" },
+      { key: "description", label: tr("内容与成果", "Work and results"), kind: "area", placeholder: tr("研究问题、方法、你的贡献、产出（论文/报告/获奖）", "Research question, methods, your contribution, outputs (papers / reports / awards)"), wide: true },
     ],
   },
   awards: {
-    item: "奖项/荣誉", add: "添加奖项/荣誉",
+    item: tr("奖项/荣誉", "Awards / honors"), add: tr("添加奖项/荣誉", "Add award / honor"),
     blank: () => ({ name: "", issuer: "", date: "", description: "" }),
     fields: [
-      { key: "name", label: "奖项名称 *" }, { key: "issuer", label: "颁发机构" }, { key: "date", label: "获得时间", kind: "month" },
-      { key: "description", label: "描述（可选）", kind: "area", wide: true },
+      { key: "name", label: tr("奖项名称 *", "Award *") }, { key: "issuer", label: tr("颁发机构", "Issued by") }, { key: "date", label: tr("获得时间", "Date received"), kind: "month" },
+      { key: "description", label: tr("描述（可选）", "Description (optional)"), kind: "area", wide: true },
     ],
   },
-};
+});
 
-const IMPORT_STEPS = ["上传文件", "读取简历内容", "保存到简历信息", "生成优化版"];
+const importSteps = () => [tr("上传文件", "Upload file"), tr("读取简历内容", "Read resume"), tr("保存到简历信息", "Save to resume info"), tr("生成优化版", "Create polished version")];
 
 /**
  * Resume. Without `studentId` the signed-in student edits their own; with
@@ -83,6 +85,7 @@ const IMPORT_STEPS = ["上传文件", "读取简历内容", "保存到简历信�
  * extracurricular-activities section.
  */
 export default function StudentResumeForm({ studentId }: { studentId?: string } = {}) {
+  useLanguage();
   const queryClient = useQueryClient();
   const teamMode = !!studentId;
   const fileRef = useRef<HTMLInputElement>(null);
@@ -142,7 +145,7 @@ export default function StudentResumeForm({ studentId }: { studentId?: string } 
     if (request) return request.id;
     if (requestIdRef.current) return requestIdRef.current;
     const { data: auth } = await supabase.auth.getUser();
-    if (!auth.user || !target) throw new Error("未登录");
+    if (!auth.user || !target) throw new Error(tr("未登录", "Not signed in"));
     const { data, error } = await db
       .from("resume_requests")
       .insert({ student_id: target, admin_id: teamMode ? auth.user.id : null, status: "pending" })
@@ -184,9 +187,9 @@ export default function StudentResumeForm({ studentId }: { studentId?: string } 
     },
     onSuccess: (_, submit) => {
       queryClient.invalidateQueries({ queryKey: ["my-resume-request", target] });
-      toast.success(submit ? "简历信息已提交" : "已保存");
+      toast.success(submit ? tr("简历信息已提交", "Resume info submitted") : tr("已保存", "Saved"));
     },
-    onError: (e: Error) => toast.error("保存失败：" + e.message),
+    onError: (e: Error) => toast.error(tr("保存失败：", "Couldn't save: ") + e.message),
   });
 
   const runOptimize = async (data: ResumeData, context: ResumeContext, language: "en" | "zh") => {
@@ -198,7 +201,7 @@ export default function StudentResumeForm({ studentId }: { studentId?: string } 
       queryClient.invalidateQueries({ queryKey: ["my-resume-request", target] });
       return true;
     } catch (e) {
-      toast.error("优化失败：" + (e instanceof Error ? e.message : ""));
+      toast.error(tr("优化失败：", "Couldn't polish: ") + (e instanceof Error ? e.message : ""));
       return false;
     } finally {
       setOptimizing(false);
@@ -229,14 +232,14 @@ export default function StudentResumeForm({ studentId }: { studentId?: string } 
       await persist(merged, { uploaded_file_path: path });
       setImportStep(3);
       const ok = await runOptimize(merged, ctx, "en");
-      toast.success(ok ? "简历已读取、保存并生成优化版，请核对各栏信息" : "简历已读取并保存，请核对各栏信息");
+      toast.success(ok ? tr("简历已读取、保存并生成优化版，请核对各栏信息", "Resume read, saved and polished. Please check each section.") : tr("简历已读取并保存，请核对各栏信息", "Resume read and saved. Please check each section."));
     } catch (e) {
       const code = e instanceof ResumeUploadError ? e.message : "";
       toast.error(
-        code === "type" ? "请上传 PDF、Word（.docx）或文本文件"
-          : code === "size" ? "文件不能超过 10MB"
-            : code === "empty" ? "没有读到文字内容，请换一个文件，或改用在线填写"
-              : "读取简历失败，请稍后再试，或改用在线填写",
+        code === "type" ? tr("请上传 PDF、Word（.docx）或文本文件", "Please upload a PDF, Word (.docx) or text file")
+          : code === "size" ? tr("文件不能超过 10MB", "File must be under 10 MB")
+            : code === "empty" ? tr("没有读到文字内容，请换一个文件，或改用在线填写", "No text found. Try another file, or fill it in online.")
+              : tr("读取简历失败，请稍后再试，或改用在线填写", "Couldn't read the resume. Try again later, or fill it in online."),
       );
     } finally {
       setImportStep(null);
@@ -250,12 +253,12 @@ export default function StudentResumeForm({ studentId }: { studentId?: string } 
     setFormData({ ...formData, [key]: list });
   };
   const addItem = (key: ListKey) =>
-    setFormData({ ...formData, [key]: [...(formData[key] as unknown[]), SECTIONS[key].blank()] });
+    setFormData({ ...formData, [key]: [...(formData[key] as unknown[]), sections()[key].blank()] });
   const removeItem = (key: keyof ResumeData, index: number) =>
     setFormData({ ...formData, [key]: (formData[key] as unknown[]).filter((_, i) => i !== index) });
 
   if (loadingRequest || (request && loadingData) || !ctx) {
-    return <div className="py-8 text-center text-sm text-muted-foreground">加载中…</div>;
+    return <div className="py-8 text-center text-sm text-muted-foreground">{tr("加载中…", "Loading…")}</div>;
   }
 
   const fileInput = (
@@ -267,7 +270,7 @@ export default function StudentResumeForm({ studentId }: { studentId?: string } 
     return (
       <Card>
         <CardContent className="space-y-3 py-8">
-          {IMPORT_STEPS.map((s, i) => (
+          {importSteps().map((s, i) => (
             <p key={s} className={`flex items-center gap-2 text-sm ${i > importStep ? "text-muted-foreground/60" : i < importStep ? "text-muted-foreground" : "font-medium"}`}>
               {i === importStep ? <Loader2 className="h-4 w-4 animate-spin text-primary" /> : <span className={`h-2 w-2 rounded-full ${i < importStep ? "bg-primary" : "bg-muted-foreground/30"} mx-1`} />}
               {s}{i < importStep ? " ✓" : ""}
@@ -282,21 +285,21 @@ export default function StudentResumeForm({ studentId }: { studentId?: string } 
     return (
       <div className="space-y-4">
         {fileInput}
-        {request?.message && <p className="text-sm text-muted-foreground">备注：{request.message}</p>}
+        {request?.message && <p className="text-sm text-muted-foreground">{tr("备注：", "Note: ")}{request.message}</p>}
         <div className="grid gap-4 sm:grid-cols-2">
           <button type="button" onClick={startFill}
             className="rounded-lg border bg-card p-5 text-left transition hover:border-primary/60 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <PencilLine className="mb-3 h-6 w-6 text-primary" />
-            <p className="font-medium">在线填写</p>
+            <p className="font-medium">{tr("在线填写", "Fill in online")}</p>
             <p className="mt-1 text-sm text-muted-foreground">
-              {teamMode ? "老师代填或和学生一起填。" : "一步步填写经历。"}姓名、邮箱、学校等已有信息会自动读取。
+              {teamMode ? tr("老师代填或和学生一起填。", "Fill it in for the student, or together.") : tr("一步步填写经历。", "Enter your experience step by step.")}{tr("姓名、邮箱、学校等已有信息会自动读取。", " Name, email, school and other existing info are filled in automatically.")}
             </p>
           </button>
           <button type="button" onClick={() => fileRef.current?.click()}
             className="rounded-lg border bg-card p-5 text-left transition hover:border-primary/60 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <Upload className="mb-3 h-6 w-6 text-primary" />
-            <p className="font-medium">上传已有简历</p>
-            <p className="mt-1 text-sm text-muted-foreground">PDF 或 Word。系统自动读取内容、保存到各栏，并生成优化版。</p>
+            <p className="font-medium">{tr("上传已有简历", "Upload an existing resume")}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{tr("PDF 或 Word。系统自动读取内容、保存到各栏，并生成优化版。", "PDF or Word. It's read automatically, saved to each section, and polished.")}</p>
           </button>
         </div>
       </div>
@@ -304,7 +307,7 @@ export default function StudentResumeForm({ studentId }: { studentId?: string } 
   }
 
   const listTab = (key: ListKey) => {
-    const sec = SECTIONS[key];
+    const sec = sections()[key];
     const list = formData[key] as unknown as Record<string, unknown>[];
     return (
       <TabsContent value={key}>
@@ -314,7 +317,7 @@ export default function StudentResumeForm({ studentId }: { studentId?: string } 
               <div key={index} className="space-y-4 rounded-lg border p-4">
                 <div className="flex items-center justify-between">
                   <h4 className="font-medium">{sec.item} {index + 1}</h4>
-                  <Button variant="ghost" size="sm" onClick={() => removeItem(key, index)} aria-label={`删除${sec.item} ${index + 1}`}>
+                  <Button variant="ghost" size="sm" onClick={() => removeItem(key, index)} aria-label={tr(`删除${sec.item} ${index + 1}`, `Remove ${sec.item} ${index + 1}`)}>
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
@@ -326,7 +329,7 @@ export default function StudentResumeForm({ studentId }: { studentId?: string } 
                         <Textarea rows={3} value={String(item[f.key] ?? "")} placeholder={f.placeholder}
                           onChange={(e) => updateItem(key, index, f.key, e.target.value)} />
                       ) : (
-                        <Input value={String(item[f.key] ?? "")} placeholder={f.kind === "month" ? (f.key === "endDate" ? "如：2024-06 或 至今" : "如：2021-09") : f.placeholder}
+                        <Input value={String(item[f.key] ?? "")} placeholder={f.kind === "month" ? (f.key === "endDate" ? tr("如：2024-06 或 至今", "e.g. 2024-06 or Present") : tr("如：2021-09", "e.g. 2021-09")) : f.placeholder}
                           onChange={(e) => updateItem(key, index, f.key, e.target.value)} />
                       )}
                     </div>
@@ -344,12 +347,12 @@ export default function StudentResumeForm({ studentId }: { studentId?: string } 
   };
 
   const personal: { key: keyof ResumeData; label: string; placeholder: string; type?: string }[] = [
-    { key: "full_name", label: "姓名 *", placeholder: "请输入姓名" },
-    { key: "email", label: "邮箱 *", placeholder: "请输入邮箱", type: "email" },
-    { key: "phone", label: "电话", placeholder: "请输入电话号码" },
-    { key: "address", label: "所在城市/地址", placeholder: "如：Vancouver, BC" },
-    { key: "linkedin_url", label: "LinkedIn", placeholder: "LinkedIn 个人主页链接" },
-    { key: "personal_website", label: "个人网站", placeholder: "个人网站链接" },
+    { key: "full_name", label: tr("姓名 *", "Name *"), placeholder: tr("请输入姓名", "Your name") },
+    { key: "email", label: tr("邮箱 *", "Email *"), placeholder: tr("请输入邮箱", "Your email"), type: "email" },
+    { key: "phone", label: tr("电话", "Phone"), placeholder: tr("请输入电话号码", "Your phone number") },
+    { key: "address", label: tr("所在城市/地址", "City / address"), placeholder: tr("如：Vancouver, BC", "e.g. Vancouver, BC") },
+    { key: "linkedin_url", label: "LinkedIn", placeholder: tr("LinkedIn 个人主页链接", "LinkedIn profile URL") },
+    { key: "personal_website", label: tr("个人网站", "Website"), placeholder: tr("个人网站链接", "Website URL") },
   ];
 
   return (
@@ -359,31 +362,31 @@ export default function StudentResumeForm({ studentId }: { studentId?: string } 
         <CardHeader>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <CardTitle>简历信息</CardTitle>
+              <CardTitle>{tr("简历信息", "Resume info")}</CardTitle>
               <CardDescription>
-                {graduate ? "研究生申请简历：重点写工作/实习、科研和项目经历。" : "填写或核对以下信息，用于生成专业简历。"}
+                {graduate ? tr("研究生申请简历：重点写工作/实习、科研和项目经历。", "Graduate resume: focus on work, internships, research and projects.") : tr("填写或核对以下信息，用于生成专业简历。", "Fill in or check the information below to create a professional resume.")}
               </CardDescription>
             </div>
             <div className="flex items-center gap-2">
               <Button variant="outline" size="sm" onClick={() => fileRef.current?.click()}>
-                <Upload className="mr-1.5 h-4 w-4" />上传简历重新读取
+                <Upload className="mr-1.5 h-4 w-4" />{tr("上传简历重新读取", "Upload resume to re-read")}
               </Button>
               {request && (
                 <Badge variant={request.status === "pending" ? "secondary" : "default"}>
-                  {request.status === "pending" ? "待填写" : request.status === "submitted" ? "已提交" : "已生成"}
+                  {request.status === "pending" ? tr("待填写", "To fill in") : request.status === "submitted" ? tr("已提交", "Submitted") : tr("已生成", "Generated")}
                 </Badge>
               )}
             </div>
           </div>
           {request?.due_date && (
             <div className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
-              <Calendar className="h-4 w-4" />截止日期：{format(new Date(request.due_date), "yyyy年MM月dd日")}
+              <Calendar className="h-4 w-4" />{tr("截止日期：", "Due: ")}{format(new Date(request.due_date), tr("yyyy年MM月dd日", "MMM d, yyyy"))}
             </div>
           )}
-          {request?.message && <p className="mt-2 text-sm text-muted-foreground">备注：{request.message}</p>}
+          {request?.message && <p className="mt-2 text-sm text-muted-foreground">{tr("备注：", "Note: ")}{request.message}</p>}
           {prefilled.length > 0 && (
             <p className="mt-2 flex items-center gap-2 rounded-md bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
-              <Info className="h-4 w-4 shrink-0 text-primary" />已从学生资料自动读取姓名、邮箱、学校等信息，请核对后补充其余内容。
+              <Info className="h-4 w-4 shrink-0 text-primary" />{tr("已从学生资料自动读取姓名、邮箱、学校等信息，请核对后补充其余内容。", "Name, email, school and other details were filled in from the student profile. Please check them and add the rest.")}
             </p>
           )}
         </CardHeader>
@@ -391,13 +394,13 @@ export default function StudentResumeForm({ studentId }: { studentId?: string } 
 
       <Tabs value={tab} onValueChange={setTab} className="w-full">
         <TabsList className="h-auto w-full flex-wrap">
-          <TabsTrigger value="personal">个人信息</TabsTrigger>
-          <TabsTrigger value="education">教育背景</TabsTrigger>
-          <TabsTrigger value="work_experience">工作/实习</TabsTrigger>
-          {graduate ? <TabsTrigger value="projects">科研/项目</TabsTrigger> : <TabsTrigger value="activities">课外活动</TabsTrigger>}
-          {!graduate && <TabsTrigger value="projects">科研/项目</TabsTrigger>}
-          <TabsTrigger value="awards">奖项荣誉</TabsTrigger>
-          <TabsTrigger value="skills">技能语言</TabsTrigger>
+          <TabsTrigger value="personal">{tr("个人信息", "Personal")}</TabsTrigger>
+          <TabsTrigger value="education">{tr("教育背景", "Education")}</TabsTrigger>
+          <TabsTrigger value="work_experience">{tr("工作/实习", "Work / internships")}</TabsTrigger>
+          {graduate ? <TabsTrigger value="projects">{tr("科研/项目", "Research / projects")}</TabsTrigger> : <TabsTrigger value="activities">{tr("课外活动", "Activities")}</TabsTrigger>}
+          {!graduate && <TabsTrigger value="projects">{tr("科研/项目", "Research / projects")}</TabsTrigger>}
+          <TabsTrigger value="awards">{tr("奖项荣誉", "Awards")}</TabsTrigger>
+          <TabsTrigger value="skills">{tr("技能语言", "Skills & languages")}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="personal">
@@ -424,33 +427,33 @@ export default function StudentResumeForm({ studentId }: { studentId?: string } 
           <Card>
             <CardContent className="space-y-6 pt-6">
               <div className="space-y-2">
-                <Label>技能（用逗号分隔）</Label>
-                <Textarea rows={2} value={formData.skills.join(", ")} placeholder="如：Python, Excel, 数据分析, 项目管理"
+                <Label>{tr("技能（用逗号分隔）", "Skills (comma-separated)")}</Label>
+                <Textarea rows={2} value={formData.skills.join(", ")} placeholder={tr("如：Python, Excel, 数据分析, 项目管理", "e.g. Python, Excel, data analysis, project management")}
                   onChange={(e) => setFormData({ ...formData, skills: e.target.value.split(/[,，]/).map((s) => s.trim()).filter(Boolean) })} />
               </div>
               <div className="space-y-2">
-                <Label>语言能力</Label>
+                <Label>{tr("语言能力", "Languages")}</Label>
                 {formData.languages.map((lang, index) => (
                   <div key={index} className="flex items-center gap-2">
-                    <Input placeholder="语言" value={lang.language} onChange={(e) => {
+                    <Input placeholder={tr("语言", "Language")} value={lang.language} onChange={(e) => {
                       const next = [...formData.languages]; next[index] = { ...next[index], language: e.target.value };
                       setFormData({ ...formData, languages: next });
                     }} />
-                    <Input placeholder="水平" value={lang.proficiency} onChange={(e) => {
+                    <Input placeholder={tr("水平", "Level")} value={lang.proficiency} onChange={(e) => {
                       const next = [...formData.languages]; next[index] = { ...next[index], proficiency: e.target.value };
                       setFormData({ ...formData, languages: next });
                     }} />
-                    <Button variant="ghost" size="sm" onClick={() => removeItem("languages", index)} aria-label="删除语言"><Trash2 className="h-4 w-4" /></Button>
+                    <Button variant="ghost" size="sm" onClick={() => removeItem("languages", index)} aria-label={tr("删除语言", "Remove language")}><Trash2 className="h-4 w-4" /></Button>
                   </div>
                 ))}
                 <Button variant="outline" size="sm" onClick={() => setFormData({ ...formData, languages: [...formData.languages, { language: "", proficiency: "" }] })}>
-                  <Plus className="mr-2 h-4 w-4" />添加语言
+                  <Plus className="mr-2 h-4 w-4" />{tr("添加语言", "Add language")}
                 </Button>
               </div>
               <div className="space-y-2">
-                <Label>{graduate ? "证书与考试（用逗号分隔）" : "证书（用逗号分隔）"}</Label>
+                <Label>{graduate ? tr("证书与考试（用逗号分隔）", "Certifications and tests (comma-separated)") : tr("证书（用逗号分隔）", "Certifications (comma-separated)")}</Label>
                 <Textarea rows={2} value={formData.certifications.join(", ")}
-                  placeholder={graduate ? "如：GMAT 720, TOEFL 108, CFA Level I" : "如：AWS 认证"}
+                  placeholder={graduate ? tr("如：GMAT 720, TOEFL 108, CFA Level I", "e.g. GMAT 720, TOEFL 108, CFA Level I") : tr("如：AWS 认证", "e.g. AWS Certified")}
                   onChange={(e) => setFormData({ ...formData, certifications: e.target.value.split(/[,，]/).map((s) => s.trim()).filter(Boolean) })} />
               </div>
             </CardContent>
@@ -460,11 +463,11 @@ export default function StudentResumeForm({ studentId }: { studentId?: string } 
 
       <div className="flex justify-end gap-3">
         <Button variant="outline" onClick={() => saveMutation.mutate(false)} disabled={saveMutation.isPending}>
-          <Save className="mr-2 h-4 w-4" />保存
+          <Save className="mr-2 h-4 w-4" />{tr("保存", "Save")}
         </Button>
         {!teamMode && (request?.status ?? "pending") === "pending" && (
           <Button onClick={() => saveMutation.mutate(true)} disabled={saveMutation.isPending}>
-            {saveMutation.isPending ? "提交中…" : "提交给老师"}
+            {saveMutation.isPending ? tr("提交中…", "Submitting…") : tr("提交给老师", "Submit to counselor")}
           </Button>
         )}
       </div>
@@ -476,9 +479,9 @@ export default function StudentResumeForm({ studentId }: { studentId?: string } 
         onSave={async (md) => {
           try {
             await persist(formData, { generated_resume: md });
-            toast.success("已保存");
+            toast.success(tr("已保存", "Saved"));
           } catch (e) {
-            toast.error("保存失败：" + (e instanceof Error ? e.message : ""));
+            toast.error(tr("保存失败：", "Couldn't save: ") + (e instanceof Error ? e.message : ""));
           }
         }}
         fileName={`${formData.full_name || "Resume"} Resume`}

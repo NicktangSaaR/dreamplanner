@@ -15,8 +15,11 @@ import ResumeManagement from "@/components/admin/resume/ResumeManagement";
 
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { tr } from "@/i18n/lang";
+import { useLanguage } from "@/i18n/LanguageProvider";
 
 export default function AdminDashboard() {
+  useLanguage();
   const navigate = useNavigate();
   const { profile, isLoading } = useProfile();
 
@@ -31,14 +34,14 @@ export default function AdminDashboard() {
       const { error } = await supabase.auth.signOut();
       if (error) {
         console.error("Error logging out:", error);
-        toast.error("登出失败");
+        toast.error(tr("登出失败", "Couldn't sign out"));
       } else {
-        toast.success("成功登出系统");
+        toast.success(tr("成功登出系统", "Signed out"));
         navigate("/");
       }
     } catch (error) {
       console.error("Unexpected error during logout:", error);
-      toast.error("登出时发生错误");
+      toast.error(tr("登出时发生错误", "Something went wrong while signing out"));
     }
   };
 
@@ -64,7 +67,7 @@ export default function AdminDashboard() {
           className="gap-2"
         >
           <LogOut className="h-4 w-4" />
-          登出
+          {tr("登出", "Sign out")}
         </Button>
       </div>
       <Tabs defaultValue="users" className="space-y-6">

@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
+import { tr } from "@/i18n/lang";
 
 interface CounselorCheckProps {
   studentId: string;
@@ -48,17 +49,17 @@ export default function CounselorCheck({ studentId, onCounselorCheck }: Counselo
       if (!counselorRelationship) {
         toast({
           variant: "destructive",
-          title: "还没有关联顾问",
+          title: tr("还没有关联顾问", "No counselor yet"),
           description: (
             <div className="flex flex-col gap-4">
-              <p>你还没有关联顾问，关联后才能获得顾问的规划和跟进</p>
+              <p>{tr("你还没有关联顾问，关联后才能获得顾问的规划和跟进", "You haven't linked a counselor yet. Link one to get their planning and follow-up.")}</p>
               <Button 
                 onClick={() => navigate('/student-profile')}
                 variant="secondary"
                 size="sm"
                 className="w-full bg-white hover:bg-gray-100"
               >
-                去主页选择我的顾问
+                {tr("去主页选择我的顾问", "Choose my counselor")}
               </Button>
             </div>
           ),

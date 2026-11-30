@@ -5,6 +5,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { processResponse } from './utils/responseProcessor';
 import { handleInvokeError } from './utils/errorHandlers';
 import { toast } from 'sonner';
+import { tr } from "@/i18n/lang";
 
 export const useTodoReminder = (studentId: string | undefined) => {
   const [isLoading, setIsLoading] = useState(false);
@@ -84,7 +85,7 @@ export const useTodoReminder = (studentId: string | undefined) => {
       } else {
         // Handle other types of errors
         console.error("Reminder failed:", err);
-        toast.error("提醒邮件没能发出，请稍后再试。如果一直不行，请联系网站管理员。");
+        toast.error(tr("提醒邮件没能发出，请稍后再试。如果一直不行，请联系网站管理员。", "The reminder email couldn't be sent. Please try again later, or contact the site administrator if it keeps failing."));
       }
       
       throw err;

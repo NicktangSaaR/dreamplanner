@@ -5,6 +5,8 @@ import { StudentEvaluation } from "../types";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useState } from "react";
 import { X } from "lucide-react";
+import { tr } from "@/i18n/lang";
+import { useLanguage } from "@/i18n/LanguageProvider";
 
 interface EditEvaluationDialogProps {
   isOpen: boolean;
@@ -19,6 +21,7 @@ export default function EditEvaluationDialog({
   evaluation,
   onSuccess
 }: EditEvaluationDialogProps) {
+  useLanguage();
   const [error, setError] = useState<string | null>(null);
   
   const handleSuccess = () => {
@@ -35,7 +38,7 @@ export default function EditEvaluationDialog({
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-5xl max-h-[90vh] overflow-hidden">
         <DialogHeader>
-          <DialogTitle>编辑美本录取评估</DialogTitle>
+          <DialogTitle>{tr("编辑美本录取评估", "Edit US admission evaluation")}</DialogTitle>
         </DialogHeader>
         
         {error && (

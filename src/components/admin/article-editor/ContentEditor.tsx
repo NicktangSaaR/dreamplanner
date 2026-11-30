@@ -3,6 +3,8 @@ import React from 'react';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import { Label } from "@/components/ui/label";
+import { tr } from "@/i18n/lang";
+import { useLanguage } from "@/i18n/LanguageProvider";
 
 interface ContentEditorProps {
   content: string;
@@ -10,6 +12,7 @@ interface ContentEditorProps {
 }
 
 export default function ContentEditor({ content, onChange }: ContentEditorProps) {
+  useLanguage();
   const modules = {
     toolbar: [
       [{ 'header': [1, 2, 3, 4, 5, 6, false] }],
@@ -33,7 +36,7 @@ export default function ContentEditor({ content, onChange }: ContentEditorProps)
 
   return (
     <div>
-      <Label htmlFor="content">内容</Label>
+      <Label htmlFor="content">{tr("内容", "Content")}</Label>
       <ReactQuill
         id="content"
         theme="snow"

@@ -8,12 +8,15 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import EditEvaluationDialog from "./EditEvaluationDialog";
+import { tr } from "@/i18n/lang";
+import { useLanguage } from "@/i18n/LanguageProvider";
 
 interface EvaluationActionsProps {
   evaluation: StudentEvaluation;
 }
 
 export const EvaluationActions = ({ evaluation }: EvaluationActionsProps) => {
+  useLanguage();
   const [showPreview, setShowPreview] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -29,7 +32,7 @@ export const EvaluationActions = ({ evaluation }: EvaluationActionsProps) => {
 
   const handleUpdateSuccess = () => {
     queryClient.invalidateQueries({ queryKey: ["student-evaluations"] });
-    toast.success("评估已成功更新");
+    toast.success(tr("评估已成功更新", "Evaluation updated"));
     setShowEditDialog(false);
   };
 
@@ -43,17 +46,17 @@ export const EvaluationActions = ({ evaluation }: EvaluationActionsProps) => {
       
       if (error) {
         console.error("Error deleting evaluation:", error);
-        toast.error("删除评估失败", {
+        toast.error(tr("删除评估失败", "Couldn't delete the evaluation"), {
           description: error.message
         });
         return;
       }
       
       await queryClient.invalidateQueries({ queryKey: ["student-evaluations"] });
-      toast.success("评估已成功删除");
+      toast.success(tr("评估已成功删除", "Evaluation deleted"));
     } catch (err) {
       console.error("Unexpected error during deletion:", err);
-      toast.error("删除过程中发生错误");
+      toast.error(tr("删除过程中发生错误", "Something went wrong while deleting"));
     } finally {
       setIsDeleting(false);
     }

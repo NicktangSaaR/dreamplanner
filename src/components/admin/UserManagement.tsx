@@ -17,6 +17,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { AssociateCounselorDialog } from "./user-management/AssociateCounselorDialog";
+import { tr } from "@/i18n/lang";
+import { useLanguage } from "@/i18n/LanguageProvider";
 
 interface EditableUser {
   id: string;
@@ -25,6 +27,7 @@ interface EditableUser {
 }
 
 const UserManagement = () => {
+  useLanguage();
   const [editingUser, setEditingUser] = useState<EditableUser | null>(null);
   const [editForm, setEditForm] = useState<{ 
     full_name: string; 
@@ -44,9 +47,9 @@ const UserManagement = () => {
       const { data, error } = await supabase.functions.invoke("admin-send-password-reset", { body: { user_id: resetFor.id } });
       if (error) {
         const msg = await (error as { context?: Response }).context?.json?.().then((b: { error?: string }) => b?.error).catch(() => null);
-        throw new Error(msg || "发送失败，请稍后再试");
+        throw new Error(msg || tr("发送失败，请稍后再试", "Couldn't send. Please try again later."));
       }
-      toast.success(`已发送重置密码邮件到 ${data?.sent_to ?? resetFor.email ?? "用户邮箱"}`);
+      toast.success(tr(`已发送重置密码邮件到 ${data?.sent_to ?? resetFor.email ?? "用户邮箱"}`, `Password reset email sent to ${data?.sent_to ?? resetFor.email ?? "the user"}`));
       setResetFor(null);
     } catch (e) {
       toast.error((e as Error).message);
@@ -67,7 +70,7 @@ const UserManagement = () => {
     setUserToDelete({
       id: userId,
       name: userName,
-      type: userType === 'counselor' ? '顾问' : '学生'
+      type: userType === 'counselor' ? tr('顾问', 'counselor') : tr('学生', 'student')
     });
   };
 
@@ -152,10 +155,10 @@ const UserManagement = () => {
   const handleToggleInterview = async (userId: string, enabled: boolean) => {
     const { error } = await (supabase as any).from("profiles").update({ mock_interview_enabled: enabled }).eq("id", userId);
     if (error) {
-      toast.error(`没能更新模拟面试权限：${error.message}`);
+      toast.error(tr(`没能更新模拟面试权限：${error.message}`, `Couldn't update mock interview access: ${error.message}`));
       return;
     }
-    toast.success(enabled ? "已开通模拟面试" : "已关闭模拟面试");
+    toast.success(enabled ? tr("已开通模拟面试", "Mock interview enabled") : tr("已关闭模拟面试", "Mock interview disabled"));
     refetch();
   };
 
@@ -179,7 +182,14 @@ const UserManagement = () => {
         </Badge>
       </div>
       <div className="text-sm text-muted-foreground">
-        模拟面试已开通 {users.filter((u: any) => u.user_type === 'student' && u.mock_interview_enabled).length} / {users.filter(u => u.user_type === 'student').length} 名学生。学生默认可以使用，在「模拟面试」一列关掉开关即可停用；顾问和管理员始终可用。
+        {(() => {
+          const on = users.filter((u: any) => u.user_type === 'student' && u.mock_interview_enabled).length;
+          const all = users.filter(u => u.user_type === 'student').length;
+          return tr(
+            `模拟面试已开通 ${on} / ${all} 名学生。学生默认可以使用，在「模拟面试」一列关掉开关即可停用；顾问和管理员始终可用。`,
+            `Mock interview is on for ${on} / ${all} students. Students have it by default; turn the switch off in the Mock interview column to block it. Counselors and admins always have it.`,
+          );
+        })()}
       </div>
       
       <UserTable
@@ -201,15 +211,18 @@ const UserManagement = () => {
       <AlertDialog open={!!resetFor} onOpenChange={(open) => { if (!open && !sendingReset) setResetFor(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>发送重置密码邮件</AlertDialogTitle>
+            <AlertDialogTitle>{tr("发送重置密码邮件", "Send password reset email")}</AlertDialogTitle>
             <AlertDialogDescription>
-              将给{resetFor?.name ? ` ${resetFor.name} ` : "该用户"}{resetFor?.email ? `（${resetFor.email}）` : ""}发送一封邮件，邀请其设置新密码，链接 1 小时内有效。用户设置新密码之前，原密码仍然可以使用。
+              {tr(
+                `将给${resetFor?.name ? ` ${resetFor.name} ` : "该用户"}${resetFor?.email ? `（${resetFor.email}）` : ""}发送一封邮件，邀请其设置新密码，链接 1 小时内有效。用户设置新密码之前，原密码仍然可以使用。`,
+                `We'll email ${resetFor?.name || "this user"}${resetFor?.email ? ` (${resetFor.email})` : ""} a link to set a new password. The link is valid for 1 hour, and the old password keeps working until a new one is set.`,
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={sendingReset}>取消</AlertDialogCancel>
+            <AlertDialogCancel disabled={sendingReset}>{tr("取消", "Cancel")}</AlertDialogCancel>
             <AlertDialogAction onClick={(e) => { e.preventDefault(); void sendPasswordReset(); }} disabled={sendingReset}>
-              {sendingReset ? "发送中…" : "发送邮件"}
+              {sendingReset ? tr("发送中…", "Sending…") : tr("发送邮件", "Send email")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -218,18 +231,21 @@ const UserManagement = () => {
       <AlertDialog open={!!userToDelete} onOpenChange={() => setUserToDelete(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>确认删除用户</AlertDialogTitle>
+            <AlertDialogTitle>{tr("确认删除用户", "Delete user")}</AlertDialogTitle>
             <AlertDialogDescription>
-              确定要删除{userToDelete?.type}{userToDelete?.name ? ` ${userToDelete.name}` : ''}吗？此操作将删除该用户的所有相关数据，且不可撤销。
+              {tr(
+                `确定要删除${userToDelete?.type ?? ""}${userToDelete?.name ? ` ${userToDelete.name}` : ''}吗？此操作将删除该用户的所有相关数据，且不可撤销。`,
+                `Delete ${userToDelete?.type ?? ""}${userToDelete?.name ? ` ${userToDelete.name}` : ''}? This deletes all of the user's data and can't be undone.`,
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>取消</AlertDialogCancel>
+            <AlertDialogCancel>{tr("取消", "Cancel")}</AlertDialogCancel>
             <AlertDialogAction 
               onClick={confirmDelete}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              确认删除
+              {tr("确认删除", "Delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

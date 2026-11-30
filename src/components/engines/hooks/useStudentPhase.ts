@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { StudentPhase } from "../types";
 import { toast } from "sonner";
+import { tr } from "@/i18n/lang";
 
 export const useStudentPhase = (studentId: string | undefined) => {
   const queryClient = useQueryClient();
@@ -50,10 +51,10 @@ export const useStudentPhase = (studentId: string | undefined) => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["student-phase", studentId] });
-      toast.success("阶段信息已更新");
+      toast.success(tr("阶段信息已更新", "Stage updated"));
     },
     onError: (error: Error) => {
-      toast.error(`更新失败: ${error.message}`);
+      toast.error(tr(`更新失败: ${error.message}`, `Update failed: ${error.message}`));
     },
   });
 

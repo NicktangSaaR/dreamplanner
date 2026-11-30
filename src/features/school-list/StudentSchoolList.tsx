@@ -1,5 +1,5 @@
 import { useLanguage } from "@/i18n/LanguageProvider";
-import { daysUntil, STATUS_LABEL, SYSTEM_LABEL, useSchoolList } from "./data";
+import { daysUntil, STATUS_LABEL, systemLabel, useSchoolList } from "./data";
 
 const fmt = (d: string, lang: "zh" | "en") =>
   lang === "zh" ? `${d.slice(0, 4)}年${Number(d.slice(5, 7))}月${Number(d.slice(8, 10))}日` : new Date(`${d}T12:00:00`).toLocaleDateString("en-CA", { year: "numeric", month: "short", day: "numeric" });
@@ -35,7 +35,7 @@ export default function StudentSchoolList({ studentId }: { studentId: string }) 
                   </span>
                 </div>
                 <p className="mt-2 text-sm">
-                  {[s.round, s.application_system ? SYSTEM_LABEL[s.application_system] : ""].filter(Boolean).join(" · ")}
+                  {[s.round, s.application_system ? systemLabel(s.application_system, lang) : ""].filter(Boolean).join(" · ")}
                   {s.deadline && (
                     <>
                       {(s.round || s.application_system) && " · "}

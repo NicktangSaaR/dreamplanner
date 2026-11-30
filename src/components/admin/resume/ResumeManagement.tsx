@@ -14,8 +14,11 @@ import { Send, Eye, FileText, Calendar, Mail, Copy, Link } from "lucide-react";
 import { format } from "date-fns";
 import { ResumeRequest } from "./types";
 import ResumePreviewDialog from "./ResumePreviewDialog";
+import { tr } from "@/i18n/lang";
+import { useLanguage } from "@/i18n/LanguageProvider";
 
 export default function ResumeManagement() {
+  useLanguage();
   const [selectedStudentId, setSelectedStudentId] = useState<string>("");
   const [message, setMessage] = useState("");
   const [dueDate, setDueDate] = useState("");
@@ -67,7 +70,7 @@ export default function ResumeManagement() {
   const sendRequestMutation = useMutation({
     mutationFn: async () => {
       const { data: userData } = await supabase.auth.getUser();
-      if (!userData.user) throw new Error("未登录");
+      if (!userData.user) throw new Error(tr("未登录", "Not signed in"));
       
       const { error } = await supabase
         .from("resume_requests")
@@ -80,7 +83,7 @@ export default function ResumeManagement() {
       if (error) throw error;
     },
     onSuccess: () => {
-      toast.success("简历信息表请求已发送");
+      toast.success(tr("简历信息表请求已发送", "Resume form request sent"));
       queryClient.invalidateQueries({ queryKey: ["resume-requests"] });
       setSelectedStudentId("");
       setMessage("");
@@ -88,7 +91,7 @@ export default function ResumeManagement() {
       setIsDialogOpen(false);
     },
     onError: (error) => {
-      toast.error("发送请求失败: " + error.message);
+      toast.error(tr("发送请求失败: ", "Couldn't send the request: ") + error.message);
     },
   });
 
@@ -165,19 +168,19 @@ export default function ResumeManagement() {
     },
     onSuccess: (data: any) => {
       const id = data?.data?.id ?? data?.id;
-      toast.success(id ? `邮件已提交至发送服务（ID: ${id}）` : "邮件通知已发送");
+      toast.success(id ? tr(`邮件已提交至发送服务（ID: ${id}）`, `Email queued (ID: ${id})`) : tr("邮件通知已发送", "Email sent"));
     },
     onError: () => {
-      toast.error("发送邮件失败");
+      toast.error(tr("发送邮件失败", "Couldn't send the email"));
     },
   });
 
   const getStatusBadge = (status: string) => {
     const statusConfig: Record<string, { label: string; variant: "default" | "secondary" | "outline" | "destructive" }> = {
-      pending: { label: "待填写", variant: "secondary" },
-      submitted: { label: "已提交", variant: "outline" },
-      generated: { label: "已生成", variant: "default" },
-      completed: { label: "已完成", variant: "default" },
+      pending: { label: tr("待填写", "To fill in"), variant: "secondary" },
+      submitted: { label: tr("已提交", "Submitted"), variant: "outline" },
+      generated: { label: tr("已生成", "Generated"), variant: "default" },
+      completed: { label: tr("已完成", "Completed"), variant: "default" },
     };
     const config = statusConfig[status] || { label: status, variant: "secondary" };
     return <Badge variant={config.variant}>{config.label}</Badge>;
@@ -189,10 +192,10 @@ export default function ResumeManagement() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <FileText className="h-5 w-5" />
-            简历生成管理
+            {tr("简历生成管理", "Resumes")}
           </CardTitle>
           <CardDescription>
-            向学生推送简历信息收集表，收集完成后使用AI生成专业简历
+            {tr("向学生推送简历信息收集表，收集完成后使用AI生成专业简历", "Send students the resume form, then use AI to create a professional resume")}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -200,19 +203,19 @@ export default function ResumeManagement() {
             <DialogTrigger asChild>
               <Button>
                 <Send className="mr-2 h-4 w-4" />
-                发送新请求
+                {tr("发送新请求", "New request")}
               </Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>发送简历信息收集请求</DialogTitle>
+                <DialogTitle>{tr("发送简历信息收集请求", "Send resume form request")}</DialogTitle>
               </DialogHeader>
               <div className="space-y-4 py-4">
                 <div className="space-y-2">
-                  <label className="text-sm font-medium">选择学生</label>
+                  <label className="text-sm font-medium">{tr("选择学生", "Student")}</label>
                   <Select value={selectedStudentId} onValueChange={setSelectedStudentId}>
                     <SelectTrigger>
-                      <SelectValue placeholder="选择一个学生" />
+                      <SelectValue placeholder={tr("选择一个学生", "Choose a student")} />
                     </SelectTrigger>
                     <SelectContent>
                       {students.map((student) => (
@@ -224,7 +227,7 @@ export default function ResumeManagement() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <label className="text-sm font-medium">截止日期（可选）</label>
+                  <label className="text-sm font-medium">{tr("截止日期（可选）", "Due date (optional)")}</label>
                   <Input
                     type="date"
                     value={dueDate}
@@ -232,11 +235,11 @@ export default function ResumeManagement() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-sm font-medium">备注信息（可选）</label>
+                  <label className="text-sm font-medium">{tr("备注信息（可选）", "Note (optional)")}</label>
                   <Textarea
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    placeholder="添加给学生的备注信息..."
+                    placeholder={tr("添加给学生的备注信息...", "Add a note for the student...")}
                     rows={3}
                   />
                 </div>
@@ -245,7 +248,7 @@ export default function ResumeManagement() {
                   onClick={() => sendRequestMutation.mutate()}
                   disabled={!selectedStudentId || sendRequestMutation.isPending}
                 >
-                  {sendRequestMutation.isPending ? "发送中..." : "发送请求"}
+                  {sendRequestMutation.isPending ? tr("发送中...", "Sending...") : tr("发送请求", "Send request")}
                 </Button>
               </div>
             </DialogContent>
@@ -255,22 +258,22 @@ export default function ResumeManagement() {
 
       <Card>
         <CardHeader>
-          <CardTitle>请求列表</CardTitle>
+          <CardTitle>{tr("请求列表", "Requests")}</CardTitle>
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <div className="text-center py-8 text-muted-foreground">加载中...</div>
+            <div className="text-center py-8 text-muted-foreground">{tr("加载中...", "Loading...")}</div>
           ) : requests.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">暂无请求记录</div>
+            <div className="text-center py-8 text-muted-foreground">{tr("暂无请求记录", "No requests yet")}</div>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>学生</TableHead>
-                  <TableHead>状态</TableHead>
-                  <TableHead>截止日期</TableHead>
-                  <TableHead>创建时间</TableHead>
-                  <TableHead>操作</TableHead>
+                  <TableHead>{tr("学生", "Student")}</TableHead>
+                  <TableHead>{tr("状态", "Status")}</TableHead>
+                  <TableHead>{tr("截止日期", "Due date")}</TableHead>
+                  <TableHead>{tr("创建时间", "Created")}</TableHead>
+                  <TableHead>{tr("操作", "Actions")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -278,7 +281,7 @@ export default function ResumeManagement() {
                   <TableRow key={request.id}>
                     <TableCell>
                       <div>
-                        <div className="font-medium">{request.student?.full_name || "未知"}</div>
+                        <div className="font-medium">{request.student?.full_name || tr("未知", "Unknown")}</div>
                         <div className="text-sm text-muted-foreground">{request.student?.email}</div>
                       </div>
                     </TableCell>
@@ -303,9 +306,9 @@ export default function ResumeManagement() {
                             const productionUrl = "https://dreamplanner.lovable.app";
                             const formUrl = `${productionUrl}/resume-form?token=${(request as any).public_token}`;
                             navigator.clipboard.writeText(formUrl);
-                            toast.success("链接已复制到剪贴板");
+                            toast.success(tr("链接已复制到剪贴板", "Link copied"));
                           }}
-                          title="复制表单链接"
+                          title={tr("复制表单链接", "Copy form link")}
                         >
                           <Copy className="h-4 w-4" />
                         </Button>
@@ -314,7 +317,7 @@ export default function ResumeManagement() {
                           variant="outline"
                           onClick={() => sendEmailMutation.mutate(request as any)}
                           disabled={sendEmailMutation.isPending}
-                          title="发送邮件通知"
+                          title={tr("发送邮件通知", "Send email")}
                         >
                           <Mail className="h-4 w-4" />
                         </Button>
@@ -323,7 +326,7 @@ export default function ResumeManagement() {
                             size="sm"
                             variant="outline"
                             onClick={() => setPreviewRequest(request)}
-                            title="查看提交内容"
+                            title={tr("查看提交内容", "View submission")}
                           >
                             <Eye className="h-4 w-4" />
                           </Button>

@@ -348,3 +348,34 @@ export function problem(kind: Kind | undefined, v: string, lang: "zh" | "en"): s
   if (kind === "text" && /[一-鿿]/.test(s)) return null; // Chinese is fine in free text
   return null;
 }
+
+/** English versions of the Chinese help/placeholder text above, keyed by the Chinese string. */
+export const EN_TEXT: Record<string, string> = {
+  "与护照完全一致": "Exactly as on your passport",
+  "没有就留空": "Leave blank if none",
+  "改过名才填": "Only if you have changed your name",
+  "与护照一致": "As on your passport",
+  "申请期间学校会发很多邮件，建议用一个专门的邮箱": "Schools send many emails during applications; a dedicated address is best",
+  "过去 3 年在哪些国家居住、居住目的，UCAS 用来判断学费类别": "Where you have lived in the past 3 years and why; UCAS uses this to set your fee status",
+  "影响是否需要提交语言成绩": "Affects whether you need an English test score",
+  "BC 省中学生成绩单上可以找到，9 位数字": "9 digits, shown on your BC secondary transcript",
+  "在安省读过中学才有": "Only if you attended secondary school in Ontario",
+  "例：父亲 1998 年毕业于 Cornell": "Father graduated from Cornell in 1998",
+  "学校全称、城市、国家": "Full school name, city, country",
+  "推荐信和成绩单由他/她提交": "Submits your recommendation and transcript",
+  "12 / 350，或「学校不排名」": "12 / 350, or \"school does not rank\"",
+  "按成绩单逐门录入。UC 和部分 Common App 学校要求逐门自报": "Enter each course from your transcript. UC and some Common App schools require self-reported grades",
+  "A-Level / IB 由学校给出的预估分": "A-Level / IB grades predicted by your school",
+  "例：LNAT、TMUA、UCAT、ESAT": "e.g. LNAT, TMUA, UCAT, ESAT",
+  "通常建议放弃": "Waiving is usually recommended",
+  "各校分别网申，每校志愿数不同": "Each university has its own application, with different numbers of choices",
+  "NUS、NTU、SMU 分别网申": "NUS, NTU and SMU each have their own application",
+  "UC 要求逐门录入": "UC requires each course to be entered",
+  "只有部分学校会问。如实填写，顾问会帮你措辞；没有就留空": "Only some schools ask. Answer honestly and your counselor will help with wording; leave blank if none",
+};
+
+/** Help/placeholder text in the current language. */
+export function localText(s: string | undefined, lang: "zh" | "en"): string | undefined {
+  if (!s || lang === "zh") return s;
+  return EN_TEXT[s] ?? (/[\u4e00-\u9fff]/.test(s) ? undefined : s);
+}

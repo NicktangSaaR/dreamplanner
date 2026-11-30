@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { homePath } from "@/shared/homePath";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { tr } from "@/i18n/lang";
+import { useLanguage } from "@/i18n/LanguageProvider";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -23,7 +25,7 @@ export default function ProtectedRoute({
     // Always check authentication status first
     if (!isLoading) {
       if (!isAuthenticated) {
-        toast.error("请先登录");
+        toast.error(tr("请先登录", "Please sign in first"));
         navigate("/login");
         return;
       }
@@ -35,7 +37,7 @@ export default function ProtectedRoute({
         if (home !== "/") {
           navigate(home, { replace: true });
         } else {
-          toast.error("你没有权限访问这个页面");
+          toast.error(tr("你没有权限访问这个页面", "You don't have access to this page"));
           navigate("/", { replace: true });
         }
       }
@@ -58,19 +60,21 @@ export default function ProtectedRoute({
 
 function PendingApproval() {
   const navigate = useNavigate();
+  const { lang } = useLanguage();
+  const zh = lang === "zh";
   const signOut = async () => {
     await supabase.auth.signOut();
     navigate("/login");
   };
   return (
     <div className="mx-auto max-w-lg px-6 py-24 text-center">
-      <h1 className="font-serif text-2xl font-semibold text-pine">账号等待审核 · Pending approval</h1>
+      <h1 className="font-serif text-2xl font-semibold text-pine">{zh ? "账号等待审核" : "Pending approval"}</h1>
       <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-        你的顾问账号已经注册成功，需要管理员审核通过后才能使用。审核通过后重新登录即可。
-        <br />
-        Your counselor account has been created and is waiting for an administrator to approve it. Please sign in again once it's approved.
+        {zh
+          ? "你的顾问账号已经注册成功，需要管理员审核通过后才能使用。审核通过后重新登录即可。"
+          : "Your counselor account has been created and is waiting for an administrator to approve it. Please sign in again once it's approved."}
       </p>
-      <Button variant="outline" className="mt-8" onClick={signOut}>退出登录 · Sign out</Button>
+      <Button variant="outline" className="mt-8" onClick={signOut}>{zh ? "退出登录" : "Sign out"}</Button>
     </div>
   );
 }

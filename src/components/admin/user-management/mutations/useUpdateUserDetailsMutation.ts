@@ -2,6 +2,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { tr } from "@/i18n/lang";
 
 export const useUpdateUserDetailsMutation = () => {
   const queryClient = useQueryClient();
@@ -102,11 +103,11 @@ export const useUpdateUserDetailsMutation = () => {
       // Invalidate and refetch queries
       queryClient.invalidateQueries({ queryKey: ['admin-users'] });
       queryClient.invalidateQueries({ queryKey: ['profile'] });
-      toast.success("用户信息已更新");
+      toast.success(tr("用户信息已更新", "User updated"));
     },
     onError: (error: Error) => {
       console.error("Error updating user details:", error);
-      toast.error(`更新用户信息失败: ${error.message}`);
+      toast.error(tr(`更新用户信息失败: ${error.message}`, `Couldn't update the user: ${error.message}`));
     },
   });
 };

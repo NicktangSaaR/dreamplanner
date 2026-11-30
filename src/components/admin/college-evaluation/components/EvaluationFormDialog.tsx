@@ -5,6 +5,8 @@ import { Student } from "../hooks/useStudentsQuery";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useState } from "react";
 import { X } from "lucide-react";
+import { tr } from "@/i18n/lang";
+import { useLanguage } from "@/i18n/LanguageProvider";
 
 interface EvaluationFormDialogProps {
   isOpen: boolean;
@@ -19,6 +21,7 @@ export default function EvaluationFormDialog({
   selectedStudent,
   onSuccess
 }: EvaluationFormDialogProps) {
+  useLanguage();
   const [error, setError] = useState<string | null>(null);
   
   const handleSuccess = () => {
@@ -35,7 +38,7 @@ export default function EvaluationFormDialog({
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-5xl max-h-[90vh] overflow-hidden">
         <DialogHeader>
-          <DialogTitle>创建美本录取评估</DialogTitle>
+          <DialogTitle>{tr("创建美本录取评估", "New US admission evaluation")}</DialogTitle>
         </DialogHeader>
         
         {error && (
