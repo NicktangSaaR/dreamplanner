@@ -2,6 +2,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { tr } from "@/i18n/lang";
 
 export function useDeleteArticleMutation() {
   const queryClient = useQueryClient();
@@ -18,10 +19,10 @@ export function useDeleteArticleMutation() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-articles'] });
       queryClient.invalidateQueries({ queryKey: ['published-articles'] });
-      toast.success("文章已删除");
+      toast.success(tr("文章已删除", "Article deleted"));
     },
     onError: (error) => {
-      toast.error("删除失败：" + error.message);
+      toast.error(tr("删除失败：", "Couldn't delete: ") + error.message);
     },
   });
 }

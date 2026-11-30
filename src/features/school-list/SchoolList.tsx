@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { tr } from "@/i18n/lang";
 import { toast } from "sonner";
 import { CalendarCheck, ChevronDown, ClipboardPaste, FileUp, ListChecks, NotebookText, Pencil, Plus, Sparkles, Trash2 } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -14,7 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useLanguage } from "@/i18n/LanguageProvider";
 import {
   addTodos, CATEGORY_LABEL, type Category, daysUntil, type Draft, extractFromFile, extractFromText, extractSchools, ROUNDS, UPLOAD_ACCEPT, type School, type Status, STATUS_LABEL,
-  type Suggested, type SuggestedTodo, suggestTodos, SYSTEM_LABEL, type SystemCode, useSchoolList, useSchoolMutations,
+  type Suggested, type SuggestedTodo, suggestTodos, SYSTEM_LABEL, systemLabel, type SystemCode, useSchoolList, useSchoolMutations,
 } from "./data";
 
 const NONE = "__none";
@@ -118,7 +119,7 @@ export default function SchoolList({ studentId }: { studentId: string }) {
                   return (
                     <tr key={s.id} className="border-t align-top">
                       <td className="px-3 py-2.5"><div className="font-medium">{s.college_name}</div><div className="text-muted-foreground">{s.major || "—"}</div></td>
-                      <td className="px-3 py-2.5">{s.round || "—"}<div className="text-muted-foreground">{s.application_system ? SYSTEM_LABEL[s.application_system] : "—"}</div></td>
+                      <td className="px-3 py-2.5">{s.round || "—"}<div className="text-muted-foreground">{s.application_system ? systemLabel(s.application_system, lang) : "—"}</div></td>
                       <td className="px-3 py-2.5">
                         <div className="flex items-center gap-1.5">
                           {fmt(s.deadline, lang)}
@@ -159,7 +160,7 @@ export default function SchoolList({ studentId }: { studentId: string }) {
           await m.addMany.mutateAsync(rows.map((s) => ({
             college_name: s.college_name, major: s.major || null, round: s.round || null, application_system: s.application_system,
             country: s.country || null, category: s.category || null, deadline: s.deadline, deadline_checked: s.deadline_from_notes,
-            status: "preparing", source: "ai", notes: s.evidence ? `AI 来源：${s.evidence}` : null,
+            status: "preparing", source: "ai", notes: s.evidence ? tr(`AI 来源：${s.evidence}`, `AI source: ${s.evidence}`) : null,
           })));
           toast.success(L(`已加入 ${rows.length} 所学校`, `Added ${rows.length} schools`));
         }} />}
@@ -216,7 +217,7 @@ function EditDialog({ school, lang, onClose, onSave, onDelete }: {
           <div className="space-y-1.5 sm:col-span-2"><Label htmlFor="s-name">{L("学校（英文全称）", "School")}</Label><Input id="s-name" value={f.college_name} onChange={(e) => set("college_name", e.target.value)} /></div>
           <div className="space-y-1.5 sm:col-span-2"><Label htmlFor="s-major">{L("专业 / 项目", "Programme")}</Label><Input id="s-major" value={f.major} onChange={(e) => set("major", e.target.value)} /></div>
           <div className="space-y-1.5"><Label htmlFor="s-round">{L("轮次", "Round")}</Label>{sel("s-round", f.round, ROUNDS.map((r) => [r, r]), (v) => set("round", v))}</div>
-          <div className="space-y-1.5"><Label htmlFor="s-sys">{L("申请系统", "System")}</Label>{sel("s-sys", f.application_system, (Object.keys(SYSTEM_LABEL) as SystemCode[]).map((k) => [k, SYSTEM_LABEL[k]]), (v) => set("application_system", v as SystemCode))}</div>
+          <div className="space-y-1.5"><Label htmlFor="s-sys">{L("申请系统", "System")}</Label>{sel("s-sys", f.application_system, (Object.keys(SYSTEM_LABEL) as SystemCode[]).map((k) => [k, systemLabel(k, lang)]), (v) => set("application_system", v as SystemCode))}</div>
           <div className="space-y-1.5"><Label htmlFor="s-dl">{L("截止日期", "Deadline")}</Label><Input id="s-dl" type="date" value={f.deadline} onChange={(e) => set("deadline", e.target.value)} /></div>
           <div className="space-y-1.5"><Label htmlFor="s-cat">{L("定位", "Fit")}</Label>{sel("s-cat", f.category, (Object.keys(CATEGORY_LABEL) as Exclude<Category, "">[]).map((k) => [k, CATEGORY_LABEL[k][lang]]), (v) => set("category", v as Category))}</div>
           <div className="space-y-1.5 sm:col-span-2"><Label htmlFor="s-notes">{L("备注", "Notes")}</Label><Input id="s-notes" value={f.notes} onChange={(e) => set("notes", e.target.value)} /></div>
@@ -250,7 +251,7 @@ function ReviewSchools({ items, existing, lang, onClose, onAdd }: {
               <label htmlFor={`sg-${i}`} className="min-w-0 flex-1 text-sm">
                 <span className="font-medium">{s.college_name}</span>{s.major && <span className="text-muted-foreground"> · {s.major}</span>}
                 <span className="block text-muted-foreground">
-                  {[s.round, SYSTEM_LABEL[s.application_system], s.category && s.category in CATEGORY_LABEL ? CATEGORY_LABEL[s.category as Exclude<Category, "">][lang] : ""].filter(Boolean).join(" · ")}
+                  {[s.round, systemLabel(s.application_system, lang), s.category && s.category in CATEGORY_LABEL ? CATEGORY_LABEL[s.category as Exclude<Category, "">][lang] : ""].filter(Boolean).join(" · ")}
                   {s.deadline && ` · ${L("截止", "due")} ${fmt(s.deadline, lang)}${s.deadline_from_notes ? "" : L("（AI 估计）", " (estimate)")}`}
                 </span>
                 {s.evidence && <span className="mt-0.5 block text-xs italic text-muted-foreground">“{s.evidence}”</span>}

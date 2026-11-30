@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { createInitialFormValues } from "./evaluation-form/formUtils";
 import { submitEvaluation } from "./evaluation-form/submissionHandler";
 import { UseEvaluationFormProps } from "./evaluation-form/types";
+import { tr } from "@/i18n/lang";
 
 export function useEvaluationForm({ 
   studentId, 
@@ -42,8 +43,8 @@ export function useEvaluationForm({
 
   const handleSubmit = async (values: { criteria: any; comments: string }) => {
     if (!profile?.id) {
-      toast.error("管理员身份验证失败");
-      if (onError) onError("管理员身份验证失败");
+      toast.error(tr("管理员身份验证失败", "Couldn't verify admin access"));
+      if (onError) onError(tr("管理员身份验证失败", "Couldn't verify admin access"));
       return;
     }
 
@@ -62,13 +63,13 @@ export function useEvaluationForm({
       
       console.log("Successfully saved evaluation");
       setSubmittedEvaluation(evaluation);
-      toast.success(isEditing ? "评估已更新成功" : "评估创建成功");
+      toast.success(isEditing ? tr("评估已更新成功", "Evaluation updated") : tr("评估创建成功", "Evaluation created"));
       
       if (onSuccess) onSuccess();
     } catch (error) {
       console.error(isEditing ? "Error updating evaluation:" : "Error creating evaluation:", error);
-      toast.error(isEditing ? "更新评估失败" : "创建评估失败");
-      if (onError) onError(isEditing ? "更新评估失败: " + (error instanceof Error ? error.message : String(error)) : "创建评估失败: " + (error instanceof Error ? error.message : String(error)));
+      toast.error(isEditing ? tr("更新评估失败", "Couldn't update the evaluation") : tr("创建评估失败", "Couldn't create the evaluation"));
+      if (onError) onError(isEditing ? tr("更新评估失败: ", "Couldn't update the evaluation: ") + (error instanceof Error ? error.message : String(error)) : tr("创建评估失败: ", "Couldn't create the evaluation: ") + (error instanceof Error ? error.message : String(error)));
     } finally {
       setIsSubmitting(false);
     }

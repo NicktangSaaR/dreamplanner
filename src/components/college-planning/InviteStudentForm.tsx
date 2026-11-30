@@ -6,6 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { tr } from "@/i18n/lang";
+import { useLanguage } from "@/i18n/LanguageProvider";
 
 interface InviteStudentFormProps {
   counselorId: string;
@@ -13,6 +15,7 @@ interface InviteStudentFormProps {
 }
 
 export default function InviteStudentForm({ counselorId, onSuccess }: InviteStudentFormProps) {
+  const { lang } = useLanguage();
   const [email, setEmail] = useState("");
   const [isInviting, setIsInviting] = useState(false);
 
@@ -40,7 +43,7 @@ export default function InviteStudentForm({ counselorId, onSuccess }: InviteStud
       if (existingInvitation) {
         const expirationDate = new Date(existingInvitation.expires_at);
         const remainingTime = Math.ceil((expirationDate.getTime() - new Date().getTime()) / 1000);
-        toast.error(`刚刚已经给这个邮箱发过邀请，请 ${remainingTime} 秒后再试。`);
+        toast.error(tr(`刚刚已经给这个邮箱发过邀请，请 ${remainingTime} 秒后再试。`, `An invitation was just sent to this email. Please try again in ${remainingTime} seconds.`));
         return;
       }
 
@@ -52,7 +55,7 @@ export default function InviteStudentForm({ counselorId, onSuccess }: InviteStud
         .maybeSingle();
 
       if (userProfile) {
-        toast.error("这个邮箱已经注册过了。请让学生登录后，在主页点「选择我的顾问」选择你。");
+        toast.error(tr("这个邮箱已经注册过了。请让学生登录后，在主页点「选择我的顾问」选择你。", "This email is already registered. Ask the student to sign in and choose you under \"Choose my counselor\" on their home page."));
         return;
       }
 
@@ -68,7 +71,7 @@ export default function InviteStudentForm({ counselorId, onSuccess }: InviteStud
 
       if (invitationError) {
         console.error("Error creating invitation:", invitationError);
-        toast.error("没能发送邀请，请稍后再试。");
+        toast.error(tr("没能发送邀请，请稍后再试。", "Couldn't send the invitation. Please try again later."));
         return;
       }
 
@@ -82,25 +85,26 @@ export default function InviteStudentForm({ counselorId, onSuccess }: InviteStud
 
       if (emailError) {
         console.error("Error sending invitation email:", emailError);
-        toast.error("邀请邮件没能发出，请稍后再试。");
+        toast.error(tr("邀请邮件没能发出，请稍后再试。", "The invitation email couldn't be sent. Please try again later."));
         return;
       }
 
-      toast.success("邀请邮件已发送。学生注册后，在主页选择你作为顾问就完成关联。");
+      toast.success(tr("邀请邮件已发送。学生注册后，在主页选择你作为顾问就完成关联。", "Invitation sent. Once the student signs up and chooses you as their counselor on their home page, you'll be linked."));
       setEmail("");
       onSuccess();
     } catch (error) {
       console.error("Error inviting student:", error);
-      toast.error("出了点问题，请稍后再试。");
+      toast.error(tr("出了点问题，请稍后再试。", "Something went wrong. Please try again later."));
     } finally {
       setIsInviting(false);
     }
   };
 
+  const zh = lang === "zh";
   return (
     <div className="space-y-4 py-4">
       <div className="space-y-2">
-        <Label htmlFor="email">学生邮箱</Label>
+        <Label htmlFor="email">{zh ? "学生邮箱" : "Student email"}</Label>
         <Input
           id="email"
           type="email"
@@ -117,10 +121,10 @@ export default function InviteStudentForm({ counselorId, onSuccess }: InviteStud
         {isInviting ? (
           <>
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            正在发送邀请...
+            {zh ? "正在发送邀请..." : "Sending invitation..."}
           </>
         ) : (
-          "发送邀请"
+          zh ? "发送邀请" : "Send invitation"
         )}
       </Button>
     </div>

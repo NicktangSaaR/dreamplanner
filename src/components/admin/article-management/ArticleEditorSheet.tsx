@@ -1,5 +1,6 @@
 
 import { Article } from "@/types/article";
+import { tr } from "@/i18n/lang";
 import {
   Sheet,
   SheetContent,
@@ -7,6 +8,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import ArticleEditor from "../ArticleEditor";
+import { useLanguage } from "@/i18n/LanguageProvider";
 
 interface ArticleEditorSheetProps {
   isOpen: boolean;
@@ -21,6 +23,7 @@ export default function ArticleEditorSheet({
   selectedArticle,
   onClose,
 }: ArticleEditorSheetProps) {
+  useLanguage();
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
       <SheetContent 
@@ -34,7 +37,7 @@ export default function ArticleEditorSheet({
         }}
       >
         <SheetHeader className="mb-4">
-          <SheetTitle>{selectedArticle ? '编辑文章' : '新建文章'}</SheetTitle>
+          <SheetTitle>{selectedArticle ? tr('编辑文章', 'Edit article') : tr('新建文章', 'New article')}</SheetTitle>
         </SheetHeader>
         
         <div 

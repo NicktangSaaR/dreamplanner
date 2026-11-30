@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { tr } from "@/i18n/lang";
 
 export const useAuthSession = () => {
   const navigate = useNavigate();
@@ -23,7 +24,7 @@ export const useAuthSession = () => {
             queryClient.setQueryData(["user-profile"], null);
             // Only show error toast and redirect if we're not already on the login page
             if (window.location.pathname !== '/login') {
-              toast.error("会话已过期");
+              toast.error(tr("会话已过期", "Your session has expired"));
               navigate("/login");
             }
           }
@@ -46,7 +47,7 @@ export const useAuthSession = () => {
           queryClient.setQueryData(["user-profile"], null);
           // Only redirect if not already on login page
           if (window.location.pathname !== '/login') {
-            toast.error("请先登录");
+            toast.error(tr("请先登录", "Please sign in first"));
             navigate("/login");
           }
         }
@@ -55,7 +56,7 @@ export const useAuthSession = () => {
         if (mounted) {
           queryClient.setQueryData(["user-profile"], null);
           if (window.location.pathname !== '/login') {
-            toast.error("会话检查失败，请重新登录");
+            toast.error(tr("会话检查失败，请重新登录", "Couldn't check your session. Please sign in again"));
             navigate("/login");
           }
         }
@@ -74,7 +75,7 @@ export const useAuthSession = () => {
         
         // Only show error and redirect if not already on login page
         if (window.location.pathname !== '/login') {
-          toast.error("会话已过期，请重新登录");
+          toast.error(tr("会话已过期，请重新登录", "Your session has expired. Please sign in again"));
           navigate("/login");
         }
       } else if (event === 'SIGNED_IN' && session) {

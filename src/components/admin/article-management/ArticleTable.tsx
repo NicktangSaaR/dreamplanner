@@ -11,6 +11,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { tr } from "@/i18n/lang";
+import { useLanguage } from "@/i18n/LanguageProvider";
 
 interface ArticleTableProps {
   articles: Article[];
@@ -25,15 +27,16 @@ export default function ArticleTable({
   onDelete,
   onTogglePublish 
 }: ArticleTableProps) {
+  useLanguage();
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>标题</TableHead>
-          <TableHead>分类</TableHead>
-          <TableHead>发布状态</TableHead>
-          <TableHead>创建时间</TableHead>
-          <TableHead>操作</TableHead>
+          <TableHead>{tr("标题", "Title")}</TableHead>
+          <TableHead>{tr("分类", "Category")}</TableHead>
+          <TableHead>{tr("发布状态", "Status")}</TableHead>
+          <TableHead>{tr("创建时间", "Created")}</TableHead>
+          <TableHead>{tr("操作", "Actions")}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -64,7 +67,7 @@ export default function ArticleTable({
                 variant="destructive" 
                 size="sm"
                 onClick={() => {
-                  if (confirm('确定要删除这篇文章吗？')) {
+                  if (confirm(tr('确定要删除这篇文章吗？', 'Delete this article?'))) {
                     onDelete(article.id);
                   }
                 }}

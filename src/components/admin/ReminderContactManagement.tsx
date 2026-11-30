@@ -18,6 +18,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Plus, Pencil, Trash2, Loader2, Users, Send, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { tr } from "@/i18n/lang";
+import { useLanguage } from "@/i18n/LanguageProvider";
 
 interface Contact {
   id: string;
@@ -41,6 +43,7 @@ export default function ReminderContactManagement({
   onSendReminder,
   isSending,
 }: ReminderContactManagementProps) {
+  useLanguage();
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [selectedContact, setSelectedContact] = useState<Contact | null>(null);
@@ -83,11 +86,11 @@ export default function ReminderContactManagement({
       queryClient.invalidateQueries({ queryKey: ["reminder-contacts"] });
       setIsAddDialogOpen(false);
       resetForm();
-      toast.success("联系人已添加 / Contact added!");
+      toast.success(tr("联系人已添加", "Contact added!"));
     },
     onError: (error) => {
       console.error("Error adding contact:", error);
-      toast.error("添加联系人失败 / Failed to add contact");
+      toast.error(tr("添加联系人失败", "Failed to add contact"));
     },
   });
 
@@ -109,11 +112,11 @@ export default function ReminderContactManagement({
       setIsEditDialogOpen(false);
       setSelectedContact(null);
       resetForm();
-      toast.success("联系人已更新 / Contact updated!");
+      toast.success(tr("联系人已更新", "Contact updated!"));
     },
     onError: (error) => {
       console.error("Error updating contact:", error);
-      toast.error("更新联系人失败 / Failed to update contact");
+      toast.error(tr("更新联系人失败", "Failed to update contact"));
     },
   });
 
@@ -130,11 +133,11 @@ export default function ReminderContactManagement({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["reminder-contacts"] });
       setSelectedContactIds((prev) => prev.filter((id) => id !== selectedContact?.id));
-      toast.success("联系人已删除 / Contact deleted!");
+      toast.success(tr("联系人已删除", "Contact deleted!"));
     },
     onError: (error) => {
       console.error("Error deleting contact:", error);
-      toast.error("删除联系人失败 / Failed to delete contact");
+      toast.error(tr("删除联系人失败", "Failed to delete contact"));
     },
   });
 
@@ -147,7 +150,7 @@ export default function ReminderContactManagement({
   const handleAddContact = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !email.trim()) {
-      toast.error("请填写姓名和邮箱 / Please fill in name and email");
+      toast.error(tr("请填写姓名和邮箱", "Please fill in name and email"));
       return;
     }
     addContactMutation.mutate({ name: name.trim(), email: email.trim(), notes: notes.trim() });
@@ -156,7 +159,7 @@ export default function ReminderContactManagement({
   const handleEditContact = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedContact || !name.trim() || !email.trim()) {
-      toast.error("请填写姓名和邮箱 / Please fill in name and email");
+      toast.error(tr("请填写姓名和邮箱", "Please fill in name and email"));
       return;
     }
     updateContactMutation.mutate({
@@ -199,7 +202,7 @@ export default function ReminderContactManagement({
       .map((c) => c.email) || [];
 
     if (selectedEmails.length === 0) {
-      toast.error("请选择至少一个联系人 / Please select at least one contact");
+      toast.error(tr("请选择至少一个联系人", "Please select at least one contact"));
       return;
     }
 
@@ -212,35 +215,35 @@ export default function ReminderContactManagement({
         <CardTitle className="flex items-center justify-between text-base">
           <span className="flex items-center gap-2">
             <Users className="h-4 w-4" />
-            提醒联系人 / Reminder Contacts
+            {tr("提醒联系人", "Reminder Contacts")}
           </span>
           <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
             <DialogTrigger asChild>
               <Button size="sm" variant="outline">
                 <Plus className="h-4 w-4 mr-1" />
-                添加 / Add
+                {tr("添加", "Add")}
               </Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>添加联系人 / Add Contact</DialogTitle>
+                <DialogTitle>{tr("添加联系人", "Add Contact")}</DialogTitle>
                 <DialogDescription>
-                  添加一个新的提醒邮件收件人 / Add a new reminder email recipient
+                  {tr("添加一个新的提醒邮件收件人", "Add a new reminder email recipient")}
                 </DialogDescription>
               </DialogHeader>
               <form onSubmit={handleAddContact}>
                 <div className="space-y-4 py-4">
                   <div className="space-y-2">
-                    <Label htmlFor="add-name">姓名 / Name *</Label>
+                    <Label htmlFor="add-name">{tr("姓名", "Name *")}</Label>
                     <Input
                       id="add-name"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      placeholder="联系人姓名..."
+                      placeholder={tr("联系人姓名...", "Contact name...")}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="add-email">邮箱 / Email *</Label>
+                    <Label htmlFor="add-email">{tr("邮箱", "Email *")}</Label>
                     <Input
                       id="add-email"
                       type="email"
@@ -250,12 +253,12 @@ export default function ReminderContactManagement({
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="add-notes">备注 / Notes</Label>
+                    <Label htmlFor="add-notes">{tr("备注", "Notes")}</Label>
                     <Input
                       id="add-notes"
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
-                      placeholder="可选备注..."
+                      placeholder={tr("可选备注...", "Optional notes...")}
                     />
                   </div>
                 </div>
@@ -268,13 +271,13 @@ export default function ReminderContactManagement({
                       resetForm();
                     }}
                   >
-                    取消 / Cancel
+                    {tr("取消", "Cancel")}
                   </Button>
                   <Button type="submit" disabled={addContactMutation.isPending}>
                     {addContactMutation.isPending && (
                       <Loader2 className="h-4 w-4 animate-spin mr-2" />
                     )}
-                    保存 / Save
+                    {tr("保存", "Save")}
                   </Button>
                 </DialogFooter>
               </form>
@@ -286,7 +289,7 @@ export default function ReminderContactManagement({
         {isLoading ? (
           <div className="flex items-center gap-2 text-muted-foreground py-4">
             <Loader2 className="h-4 w-4 animate-spin" />
-            加载中...
+            {tr("加载中...", "Loading...")}
           </div>
         ) : contacts && contacts.length > 0 ? (
           <>
@@ -297,7 +300,7 @@ export default function ReminderContactManagement({
                   onCheckedChange={handleSelectAll}
                 />
                 <span className="text-sm text-muted-foreground">
-                  全选 / Select All ({selectedContactIds.length}/{contacts.length})
+                  {tr("全选", "Select all")} ({selectedContactIds.length}/{contacts.length})
                 </span>
               </div>
             </div>
@@ -358,15 +361,15 @@ export default function ReminderContactManagement({
                 ) : (
                   <Send className="h-4 w-4 mr-2" />
                 )}
-                群发提醒到 {selectedContactIds.length} 位联系人 / Send to {selectedContactIds.length} contacts
+                {tr(`群发提醒到 ${selectedContactIds.length} 位联系人`, `Send to ${selectedContactIds.length} contacts`)}
               </Button>
             )}
           </>
         ) : (
           <div className="text-center py-6 text-muted-foreground">
             <Mail className="h-8 w-8 mx-auto mb-2 opacity-50" />
-            <p>暂无联系人 / No contacts yet</p>
-            <p className="text-sm">点击上方按钮添加联系人</p>
+            <p>{tr("暂无联系人", "No contacts yet")}</p>
+            <p className="text-sm">{tr("点击上方按钮添加联系人", "Use the button above to add a contact")}</p>
           </div>
         )}
 
@@ -374,24 +377,24 @@ export default function ReminderContactManagement({
         <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>编辑联系人 / Edit Contact</DialogTitle>
+              <DialogTitle>{tr("编辑联系人", "Edit Contact")}</DialogTitle>
               <DialogDescription>
-                修改联系人信息 / Update contact information
+                {tr("修改联系人信息", "Update contact information")}
               </DialogDescription>
             </DialogHeader>
             <form onSubmit={handleEditContact}>
               <div className="space-y-4 py-4">
                 <div className="space-y-2">
-                  <Label htmlFor="edit-name">姓名 / Name *</Label>
+                  <Label htmlFor="edit-name">{tr("姓名", "Name *")}</Label>
                   <Input
                     id="edit-name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="联系人姓名..."
+                    placeholder={tr("联系人姓名...", "Contact name...")}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="edit-email">邮箱 / Email *</Label>
+                  <Label htmlFor="edit-email">{tr("邮箱", "Email *")}</Label>
                   <Input
                     id="edit-email"
                     type="email"
@@ -401,12 +404,12 @@ export default function ReminderContactManagement({
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="edit-notes">备注 / Notes</Label>
+                  <Label htmlFor="edit-notes">{tr("备注", "Notes")}</Label>
                   <Input
                     id="edit-notes"
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    placeholder="可选备注..."
+                    placeholder={tr("可选备注...", "Optional notes...")}
                   />
                 </div>
               </div>
@@ -420,13 +423,13 @@ export default function ReminderContactManagement({
                     resetForm();
                   }}
                 >
-                  取消 / Cancel
+                  {tr("取消", "Cancel")}
                 </Button>
                 <Button type="submit" disabled={updateContactMutation.isPending}>
                   {updateContactMutation.isPending && (
                     <Loader2 className="h-4 w-4 animate-spin mr-2" />
                   )}
-                  保存 / Save
+                  {tr("保存", "Save")}
                 </Button>
               </DialogFooter>
             </form>

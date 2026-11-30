@@ -2,6 +2,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { tr } from "@/i18n/lang";
 
 export function useTogglePublishMutation() {
   const queryClient = useQueryClient();
@@ -23,11 +24,11 @@ export function useTogglePublishMutation() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-articles'] });
       queryClient.invalidateQueries({ queryKey: ['published-articles'] });
-      toast.success("文章状态已更新");
+      toast.success(tr("文章状态已更新", "Article status updated"));
     },
     onError: (error) => {
       console.error("Error toggling publish status:", error);
-      toast.error("更新失败：" + error.message);
+      toast.error(tr("更新失败：", "Couldn't update: ") + error.message);
     },
   });
 }

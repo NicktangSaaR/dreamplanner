@@ -6,6 +6,7 @@ import SharedFolderCard from "../SharedFolderCard";
 import SharedFolderDialog from "../SharedFolderDialog";
 import { checkCounselorAccess } from "@/hooks/student/utils/counselorAccess";
 import { useProfile } from "@/hooks/useProfile";
+import { tr } from "@/i18n/lang";
 
 export default function SharedFolderSection({ studentId }: { studentId: string }) {
   const [isEditingFolder, setIsEditingFolder] = useState(false);
@@ -76,12 +77,12 @@ export default function SharedFolderSection({ studentId }: { studentId: string }
         throw error;
       }
 
-      toast.success("文件夹保存成功");
+      toast.success(tr("文件夹保存成功", "Folder saved"));
       setIsEditingFolder(false);
       queryClient.invalidateQueries({ queryKey: ["shared-folder", studentId] });
     } catch (error) {
       console.error("Error saving folder:", error);
-      toast.error("保存文件夹失败");
+      toast.error(tr("保存文件夹失败", "Couldn't save the folder"));
     }
   };
 

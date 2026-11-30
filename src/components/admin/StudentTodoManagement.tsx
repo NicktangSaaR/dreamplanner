@@ -27,6 +27,8 @@ import {
 } from "@/components/ui/dialog";
 import ReminderContactManagement from "./ReminderContactManagement";
 import StudentReminderEmails from "./StudentReminderEmails";
+import { tr } from "@/i18n/lang";
+import { useLanguage } from "@/i18n/LanguageProvider";
 
 interface Student {
   id: string;
@@ -45,6 +47,7 @@ interface Todo {
 }
 
 export default function StudentTodoManagement() {
+  useLanguage();
   const [selectedStudentId, setSelectedStudentId] = useState<string>("");
   const [newTodoTitle, setNewTodoTitle] = useState("");
   const [bulkContent, setBulkContent] = useState("");
@@ -270,12 +273,12 @@ export default function StudentTodoManagement() {
   // Handle bulk sending to multiple contacts
   const handleBulkSendReminder = async (emails: string[]) => {
     if (emails.length === 0) {
-      toast.error("请选择至少一个联系人 / Please select at least one contact");
+      toast.error(tr("请选择至少一个联系人", "Please select at least one contact"));
       return;
     }
 
     if (incompleteTodos.length === 0) {
-      toast.error("没有未完成的待办事项 / No incomplete todos to send");
+      toast.error(tr("没有未完成的待办事项", "No incomplete to-dos to send"));
       return;
     }
 
@@ -312,11 +315,11 @@ export default function StudentTodoManagement() {
     setIsBulkSending(false);
 
     if (successCount > 0 && failCount === 0) {
-      toast.success(`成功发送 ${successCount} 封邮件 / Successfully sent ${successCount} emails!`);
+      toast.success(tr(`成功发送 ${successCount} 封邮件`, `Sent ${successCount} emails`));
     } else if (successCount > 0 && failCount > 0) {
-      toast.warning(`发送 ${successCount} 封成功，${failCount} 封失败 / Sent ${successCount} success, ${failCount} failed`);
+      toast.warning(tr(`发送 ${successCount} 封成功，${failCount} 封失败`, `${successCount} sent, ${failCount} failed`));
     } else {
-      toast.error("所有邮件发送失败 / All emails failed to send");
+      toast.error(tr("所有邮件发送失败", "All emails failed to send"));
     }
   };
 
@@ -355,7 +358,7 @@ export default function StudentTodoManagement() {
                       {activeStudents.length > 0 && (
                         <>
                           <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground bg-muted/50">
-                            进行中 / Active ({activeStudents.length})
+                            {tr("进行中", "Active")} ({activeStudents.length})
                           </div>
                           {activeStudents.map((student) => (
                             <SelectItem key={student.id} value={student.id}>
@@ -367,7 +370,7 @@ export default function StudentTodoManagement() {
                       {completedStudents.length > 0 && (
                         <>
                           <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground bg-muted/50 mt-1">
-                            已完成 / Completed ({completedStudents.length})
+                            {tr("已完成", "Completed")} ({completedStudents.length})
                           </div>
                           {completedStudents.map((student) => (
                             <SelectItem key={student.id} value={student.id}>
@@ -518,20 +521,22 @@ export default function StudentTodoManagement() {
                   <DialogTrigger asChild>
                     <Button variant="default" className="w-full sm:w-auto">
                       <Mail className="h-4 w-4 mr-2" />
-                      发送单封邮件 / Send Single Email
+                      {tr("发送单封邮件", "Send Single Email")}
                     </Button>
                   </DialogTrigger>
                   <DialogContent>
                     <DialogHeader>
-                      <DialogTitle>发送待办提醒 / Send Todo Reminder</DialogTitle>
+                      <DialogTitle>{tr("发送待办提醒", "Send To-do Reminder")}</DialogTitle>
                       <DialogDescription>
-                        向指定邮箱发送 {incompleteTodos.length} 个未完成待办事项（{selectedStudent?.full_name || "学生"}）/ 
-                        Send {incompleteTodos.length} incomplete todo(s) for {selectedStudent?.full_name || "this student"} to the specified email.
+                        {tr(
+                          `向指定邮箱发送 ${incompleteTodos.length} 个未完成待办事项（${selectedStudent?.full_name || "学生"}）`,
+                          `Send ${incompleteTodos.length} incomplete to-do(s) for ${selectedStudent?.full_name || "this student"} to the specified email.`,
+                        )}
                       </DialogDescription>
                     </DialogHeader>
                     <div className="space-y-4 py-4">
                       <div className="space-y-2">
-                        <Label htmlFor="email">收件人邮箱 / Recipient Email</Label>
+                        <Label htmlFor="email">{tr("收件人邮箱", "Recipient Email")}</Label>
                         <Input
                           id="email"
                           type="email"
@@ -541,7 +546,7 @@ export default function StudentTodoManagement() {
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label>待发送的待办事项 / Todos to be sent:</Label>
+                        <Label>{tr("待发送的待办事项", "To-dos to be sent:")}</Label>
                         <div className="max-h-40 overflow-y-auto border rounded-lg p-2 bg-muted/30">
                           <ul className="space-y-1 text-sm">
                             {incompleteTodos.map((todo) => (
@@ -565,7 +570,7 @@ export default function StudentTodoManagement() {
                         onClick={() => setIsEmailDialogOpen(false)}
                         disabled={isSendingEmail}
                       >
-                        取消 / Cancel
+                        {tr("取消", "Cancel")}
                       </Button>
                       <Button
                         onClick={handleSendEmailReminder}
@@ -576,7 +581,7 @@ export default function StudentTodoManagement() {
                         ) : (
                           <Send className="h-4 w-4 mr-2" />
                         )}
-                        发送 / Send
+                        {tr("发送", "Send")}
                       </Button>
                     </DialogFooter>
                   </DialogContent>
@@ -592,14 +597,14 @@ export default function StudentTodoManagement() {
           {selectedStudentId && (
             <StudentReminderEmails
               studentId={selectedStudentId}
-              studentName={selectedStudent?.full_name || "学生"}
+              studentName={selectedStudent?.full_name || tr("学生", "Student")}
             />
           )}
           
           {/* Global reminder contacts */}
           <ReminderContactManagement
             studentId={selectedStudentId}
-            studentName={selectedStudent?.full_name || "学生"}
+            studentName={selectedStudent?.full_name || tr("学生", "Student")}
             incompleteTodosCount={incompleteTodos.length}
             onSendReminder={handleBulkSendReminder}
             isSending={isBulkSending}

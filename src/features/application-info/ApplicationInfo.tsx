@@ -20,6 +20,7 @@ import { buildExport, exportAsText } from "./exportData";
 import {
   type Address, type Answers, type Applicant, APPLICANTS, countsToward, type Field, isFilled, type Kind, problem, progress,
   type Section, type Sub, type System, SYSTEMS, visibleSections,
+  localText,
 } from "./fields";
 
 const LATIN_ONLY = new Set(["legal_first", "legal_middle", "legal_last", "preferred_name", "former_names"]);
@@ -307,13 +308,13 @@ function FieldRow({ field, value, lang, onChange }: { field: Field; value: unkno
   let input: React.ReactNode;
   if (field.kind === "repeat") input = <RepeatInput field={field} value={value} lang={lang} onChange={onChange} />;
   else if (field.kind === "address") input = <AddressInput id={id} value={(value ?? {}) as Address} lang={lang} onChange={onChange} />;
-  else input = <Plain id={id} kind={field.kind as Kind} value={String(value ?? "")} options={field.options} placeholder={field.placeholder} lang={lang} latin={LATIN_ONLY.has(field.key)} onChange={onChange} />;
+  else input = <Plain id={id} kind={field.kind as Kind} value={String(value ?? "")} options={field.options} placeholder={localText(field.placeholder, lang)} lang={lang} latin={LATIN_ONLY.has(field.key)} onChange={onChange} />;
 
   return (
     <div className="space-y-1.5">
       {label}
       {input}
-      {field.help && <p className="text-xs text-muted-foreground">{lang === "zh" ? field.help : ""}</p>}
+      {localText(field.help, lang) && <p className="text-xs text-muted-foreground">{localText(field.help, lang)}</p>}
     </div>
   );
 }

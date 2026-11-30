@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
 import { QueryClient } from "@tanstack/react-query";
+import { tr } from "@/i18n/lang";
 
 interface AuthCheckProps {
   children: React.ReactNode;
@@ -24,7 +25,7 @@ export default function AuthCheck({ children, queryClient }: AuthCheckProps) {
           console.error("Error checking session:", error);
           toast({
             title: "Error",
-            description: "会话检查失败",
+            description: tr("会话检查失败", "Couldn't check your session"),
           });
           navigate('/login');
           return;
@@ -42,7 +43,7 @@ export default function AuthCheck({ children, queryClient }: AuthCheckProps) {
         console.error("Error in auth check:", error);
         toast({
           title: "Error",
-          description: "认证检查失败",
+          description: tr("认证检查失败", "Sign-in check failed"),
         });
         navigate('/login');
       }
@@ -63,7 +64,7 @@ export default function AuthCheck({ children, queryClient }: AuthCheckProps) {
           console.log("Session expired, redirecting to login");
           toast({
             title: "Error",
-            description: "会话已过期，请重新登录",
+            description: tr("会话已过期，请重新登录", "Your session has expired. Please sign in again"),
           });
           navigate('/login');
         }

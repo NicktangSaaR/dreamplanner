@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { tr } from "@/i18n/lang";
 import { supabase } from "@/integrations/supabase/client";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -17,8 +18,10 @@ export type Draft = Omit<School, "id" | "student_id" | "created_at">;
 
 export const SYSTEM_LABEL: Record<SystemCode, string> = {
   CA: "Common App", CO: "Coalition", UC: "UC", OU: "OUAC", BC: "EducationPlannerBC", UK: "UCAS",
-  HK: "香港网申", SG: "新加坡网申", GR: "硕士网申", OTHER: "其他",
+  HK: "Hong Kong (direct)", SG: "Singapore (direct)", GR: "Graduate (direct)", OTHER: "Other",
 };
+const SYSTEM_LABEL_ZH: Partial<Record<SystemCode, string>> = { HK: "香港网申", SG: "新加坡网申", GR: "硕士网申", OTHER: "其他" };
+export const systemLabel = (k: SystemCode, lang: string) => (lang === "zh" ? SYSTEM_LABEL_ZH[k] : undefined) ?? SYSTEM_LABEL[k];
 export const STATUS_LABEL: Record<Status, { zh: string; en: string }> = {
   considering: { zh: "考虑中", en: "Considering" }, preparing: { zh: "准备中", en: "Preparing" },
   submitted: { zh: "已提交", en: "Submitted" }, admitted: { zh: "录取", en: "Admitted" },
@@ -114,7 +117,7 @@ async function call<T>(body: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.functions.invoke("school-list-assist", { body });
   if (error) {
     const msg = await (error as { context?: Response }).context?.json?.().then((b: { error?: string }) => b?.error).catch(() => null);
-    throw new Error(msg || "AI 暂时不可用，请稍后再试");
+    throw new Error(msg || tr("AI 暂时不可用，请稍后再试", "AI is unavailable right now. Please try again later."));
   }
   return data as T;
 }
@@ -126,11 +129,11 @@ export const extractFromText = (studentId: string, text: string) => call<Extract
 export const UPLOAD_ACCEPT = ".xlsx,.xls,.csv,.docx,.pdf,.txt";
 /** From a school list file the counselor uploaded (up to 5 MB). */
 export async function extractFromFile(studentId: string, file: File) {
-  if (file.size > 5 * 1024 * 1024) throw new Error("文件太大，请小于 5 MB");
+  if (file.size > 5 * 1024 * 1024) throw new Error(tr("文件太大，请小于 5 MB", "File is too large; it must be under 5 MB"));
   const base64 = await new Promise<string>((resolve, reject) => {
     const r = new FileReader();
     r.onload = () => resolve(String(r.result).split(",")[1] ?? "");
-    r.onerror = () => reject(new Error("没能读取文件"));
+    r.onerror = () => reject(new Error(tr("没能读取文件", "Couldn't read the file")));
     r.readAsDataURL(file);
   });
   return call<Extracted>({ action: "extract", student_id: studentId, file: { name: file.name, base64 } });

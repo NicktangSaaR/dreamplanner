@@ -10,8 +10,11 @@ import { getUniqueUniversityTypes } from "./utils/evaluationGroupingUtils";
 import EvaluationFormDialog from "./components/EvaluationFormDialog";
 import { groupEvaluationsByType } from "./utils/evaluationGroupingUtils";
 import { EvaluationSection } from "./components/EvaluationSection";
+import { tr } from "@/i18n/lang";
+import { useLanguage } from "@/i18n/LanguageProvider";
 
 export default function StudentEvaluationManager() {
+  useLanguage();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -57,7 +60,7 @@ export default function StudentEvaluationManager() {
     : (groupedEvaluations[activeUniversityType] || []);
 
   if (!isAdmin) {
-    return <div className="p-4 text-center">你没有权限访问这个页面</div>;
+    return <div className="p-4 text-center">{tr("你没有权限访问这个页面", "You don't have access to this page")}</div>;
   }
 
   return (

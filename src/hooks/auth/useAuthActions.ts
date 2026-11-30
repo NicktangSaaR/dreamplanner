@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { UserType } from "./types";
 import { loginAddress } from "@/features/accounts/studentLogin";
+import { tr } from "@/i18n/lang";
 
 export const useAuthActions = () => {
   const navigate = useNavigate();
@@ -137,7 +138,7 @@ export const useAuthActions = () => {
     if (error.message.includes("Email not confirmed")) {
       toast.error("Please verify your email first. Check your inbox for the verification link.");
     } else if (error.message.includes("Invalid login credentials")) {
-      toast.error("账号或密码不对，请再试一次 · Incorrect username/email or password.");
+      toast.error(tr("账号或密码不对，请再试一次", "Incorrect username/email or password."));
     } else {
       toast.error(error.message);
     }

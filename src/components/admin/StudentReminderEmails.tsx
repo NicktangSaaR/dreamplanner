@@ -17,6 +17,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Plus, Pencil, Trash2, Loader2, Mail, User } from "lucide-react";
 import { toast } from "sonner";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { tr } from "@/i18n/lang";
+import { useLanguage } from "@/i18n/LanguageProvider";
 
 interface ReminderEmail {
   id: string;
@@ -35,6 +37,7 @@ export default function StudentReminderEmails({
   studentId,
   studentName,
 }: StudentReminderEmailsProps) {
+  useLanguage();
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [selectedEmail, setSelectedEmail] = useState<ReminderEmail | null>(null);
@@ -84,14 +87,14 @@ export default function StudentReminderEmails({
       queryClient.invalidateQueries({ queryKey: ["student-reminder-emails", studentId] });
       setIsAddDialogOpen(false);
       resetForm();
-      toast.success("提醒邮箱已添加 / Reminder email added!");
+      toast.success(tr("提醒邮箱已添加", "Reminder email added!"));
     },
     onError: (error: any) => {
       console.error("Error adding email:", error);
       if (error.code === "23505") {
-        toast.error("该邮箱已存在 / This email already exists");
+        toast.error(tr("该邮箱已存在", "This email already exists"));
       } else {
-        toast.error("添加失败 / Failed to add");
+        toast.error(tr("添加失败", "Failed to add"));
       }
     },
   });
@@ -118,14 +121,14 @@ export default function StudentReminderEmails({
       setIsEditDialogOpen(false);
       setSelectedEmail(null);
       resetForm();
-      toast.success("提醒邮箱已更新 / Reminder email updated!");
+      toast.success(tr("提醒邮箱已更新", "Reminder email updated!"));
     },
     onError: (error: any) => {
       console.error("Error updating email:", error);
       if (error.code === "23505") {
-        toast.error("该邮箱已存在 / This email already exists");
+        toast.error(tr("该邮箱已存在", "This email already exists"));
       } else {
-        toast.error("更新失败 / Failed to update");
+        toast.error(tr("更新失败", "Failed to update"));
       }
     },
   });
@@ -142,11 +145,11 @@ export default function StudentReminderEmails({
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["student-reminder-emails", studentId] });
-      toast.success("提醒邮箱已删除 / Reminder email deleted!");
+      toast.success(tr("提醒邮箱已删除", "Reminder email deleted!"));
     },
     onError: (error) => {
       console.error("Error deleting email:", error);
-      toast.error("删除失败 / Failed to delete");
+      toast.error(tr("删除失败", "Failed to delete"));
     },
   });
 
@@ -159,7 +162,7 @@ export default function StudentReminderEmails({
   const handleAddEmail = (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim()) {
-      toast.error("请填写邮箱地址 / Please enter an email address");
+      toast.error(tr("请填写邮箱地址", "Please enter an email address"));
       return;
     }
     addEmailMutation.mutate({ name, email, notes });
@@ -168,7 +171,7 @@ export default function StudentReminderEmails({
   const handleEditEmail = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedEmail || !email.trim()) {
-      toast.error("请填写邮箱地址 / Please enter an email address");
+      toast.error(tr("请填写邮箱地址", "Please enter an email address"));
       return;
     }
     updateEmailMutation.mutate({
@@ -197,35 +200,35 @@ export default function StudentReminderEmails({
         <CardTitle className="flex items-center justify-between text-base">
           <span className="flex items-center gap-2">
             <Mail className="h-4 w-4" />
-            {studentName} 的提醒邮箱
+            {tr(`${studentName} 的提醒邮箱`, `Reminder emails for ${studentName}`)}
           </span>
           <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
             <DialogTrigger asChild>
               <Button size="sm" variant="outline">
                 <Plus className="h-4 w-4 mr-1" />
-                添加
+                {tr("添加", "Add")}
               </Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>添加提醒邮箱</DialogTitle>
+                <DialogTitle>{tr("添加提醒邮箱", "Add reminder email")}</DialogTitle>
                 <DialogDescription>
-                  为 {studentName} 添加自动提醒邮箱，系统将自动发送待办提醒到这些邮箱
+                  {tr(`为 ${studentName} 添加自动提醒邮箱，系统将自动发送待办提醒到这些邮箱`, `Add reminder emails for ${studentName}; to-do reminders are sent to them automatically`)}
                 </DialogDescription>
               </DialogHeader>
               <form onSubmit={handleAddEmail}>
                 <div className="space-y-4 py-4">
                   <div className="space-y-2">
-                    <Label htmlFor="add-name">收件人姓名</Label>
+                    <Label htmlFor="add-name">{tr("收件人姓名", "Recipient name")}</Label>
                     <Input
                       id="add-name"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      placeholder="如：家长、妈妈、爸爸..."
+                      placeholder={tr("如：家长、妈妈、爸爸...", "e.g. Parent, Mom, Dad...")}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="add-email">邮箱地址 *</Label>
+                    <Label htmlFor="add-email">{tr("邮箱地址 *", "Email address *")}</Label>
                     <Input
                       id="add-email"
                       type="email"
@@ -236,12 +239,12 @@ export default function StudentReminderEmails({
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="add-notes">备注</Label>
+                    <Label htmlFor="add-notes">{tr("备注", "Notes")}</Label>
                     <Input
                       id="add-notes"
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
-                      placeholder="可选备注..."
+                      placeholder={tr("可选备注...", "Optional notes...")}
                     />
                   </div>
                 </div>
@@ -254,13 +257,13 @@ export default function StudentReminderEmails({
                       resetForm();
                     }}
                   >
-                    取消
+                    {tr("取消", "Cancel")}
                   </Button>
                   <Button type="submit" disabled={addEmailMutation.isPending}>
                     {addEmailMutation.isPending && (
                       <Loader2 className="h-4 w-4 animate-spin mr-2" />
                     )}
-                    保存
+                    {tr("保存", "Save")}
                   </Button>
                 </DialogFooter>
               </form>
@@ -268,14 +271,14 @@ export default function StudentReminderEmails({
           </Dialog>
         </CardTitle>
         <CardDescription>
-          系统会在每月1日推送40天内待办，每个待办截止前7天自动提醒
+          {tr("系统会在每月1日推送40天内待办，每个待办截止前7天自动提醒", "On the 1st of each month, to-dos due within 40 days are sent; each to-do is also reminded 7 days before it's due")}
         </CardDescription>
       </CardHeader>
       <CardContent>
         {isLoading ? (
           <div className="flex items-center gap-2 text-muted-foreground py-4">
             <Loader2 className="h-4 w-4 animate-spin" />
-            加载中...
+            {tr("加载中...", "Loading...")}
           </div>
         ) : reminderEmails && reminderEmails.length > 0 ? (
           <ScrollArea className="h-[180px]">
@@ -290,7 +293,7 @@ export default function StudentReminderEmails({
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="font-medium truncate">
-                      {re.name || "未命名"}
+                      {re.name || tr("未命名", "Unnamed")}
                     </p>
                     <p className="text-sm text-muted-foreground truncate">
                       {re.email}
@@ -326,8 +329,8 @@ export default function StudentReminderEmails({
         ) : (
           <div className="text-center py-6 text-muted-foreground">
             <Mail className="h-8 w-8 mx-auto mb-2 opacity-50" />
-            <p>暂无提醒邮箱</p>
-            <p className="text-sm">添加邮箱后，系统将自动发送待办提醒</p>
+            <p>{tr("暂无提醒邮箱", "No reminder emails yet")}</p>
+            <p className="text-sm">{tr("添加邮箱后，系统将自动发送待办提醒", "Once an email is added, to-do reminders are sent automatically")}</p>
           </div>
         )}
 
@@ -335,24 +338,24 @@ export default function StudentReminderEmails({
         <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>编辑提醒邮箱</DialogTitle>
+              <DialogTitle>{tr("编辑提醒邮箱", "Edit reminder email")}</DialogTitle>
               <DialogDescription>
-                修改提醒邮箱信息
+                {tr("修改提醒邮箱信息", "Update reminder email")}
               </DialogDescription>
             </DialogHeader>
             <form onSubmit={handleEditEmail}>
               <div className="space-y-4 py-4">
                 <div className="space-y-2">
-                  <Label htmlFor="edit-name">收件人姓名</Label>
+                  <Label htmlFor="edit-name">{tr("收件人姓名", "Recipient name")}</Label>
                   <Input
                     id="edit-name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="如：家长、妈妈、爸爸..."
+                    placeholder={tr("如：家长、妈妈、爸爸...", "e.g. Parent, Mom, Dad...")}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="edit-email">邮箱地址 *</Label>
+                  <Label htmlFor="edit-email">{tr("邮箱地址 *", "Email address *")}</Label>
                   <Input
                     id="edit-email"
                     type="email"
@@ -363,12 +366,12 @@ export default function StudentReminderEmails({
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="edit-notes">备注</Label>
+                  <Label htmlFor="edit-notes">{tr("备注", "Notes")}</Label>
                   <Input
                     id="edit-notes"
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    placeholder="可选备注..."
+                    placeholder={tr("可选备注...", "Optional notes...")}
                   />
                 </div>
               </div>
@@ -382,13 +385,13 @@ export default function StudentReminderEmails({
                     resetForm();
                   }}
                 >
-                  取消
+                  {tr("取消", "Cancel")}
                 </Button>
                 <Button type="submit" disabled={updateEmailMutation.isPending}>
                   {updateEmailMutation.isPending && (
                     <Loader2 className="h-4 w-4 animate-spin mr-2" />
                   )}
-                  保存
+                  {tr("保存", "Save")}
                 </Button>
               </DialogFooter>
             </form>

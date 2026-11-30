@@ -4,6 +4,7 @@ import { Profile } from "@/types/profile";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
+import { tr } from "@/i18n/lang";
 
 interface ProfileWarningsProps {
   profile: Profile | null;
@@ -22,17 +23,17 @@ export default function ProfileWarnings({ profile, isLoading }: ProfileWarningsP
         if (!profile.school || profile.school.trim() === '') {
           toast({
             variant: "destructive",
-            title: "信息未完善",
+            title: tr("信息未完善", "Profile incomplete"),
             description: (
               <div className="flex flex-col gap-4">
-                <p>请补充你的学校信息，顾问做规划时需要用到</p>
+                <p>{tr("请补充你的学校信息，顾问做规划时需要用到", "Please add your school. Your counselor needs it for planning.")}</p>
                 <Button 
                   onClick={() => navigate('/student-profile')}
                   variant="secondary"
                   size="sm"
                   className="w-full bg-white hover:bg-gray-100"
                 >
-                  前往完善信息
+                  {tr("前往完善信息", "Complete profile")}
                 </Button>
               </div>
             ),

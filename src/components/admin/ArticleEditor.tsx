@@ -18,8 +18,11 @@ import { ArticleEditorProps, ArticleData } from './article-editor/types';
 import FormattingToolbar from './article-editor/FormattingToolbar';
 import ContentEditor from './article-editor/ContentEditor';
 import { loadArticle, saveArticle } from './article-editor/articleService';
+import { tr } from "@/i18n/lang";
+import { useLanguage } from "@/i18n/LanguageProvider";
 
 export default function ArticleEditor({ articleId, onSave, onCancel }: ArticleEditorProps) {
+  useLanguage();
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [categoryId, setCategoryId] = useState<string>("none");
@@ -99,23 +102,23 @@ export default function ArticleEditor({ articleId, onSave, onCancel }: ArticleEd
       <Card className="p-4">
         <div className="space-y-4">
           <div>
-            <Label htmlFor="title">标题</Label>
+            <Label htmlFor="title">{tr("标题", "Title")}</Label>
             <Input
               id="title"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="文章标题"
+              placeholder={tr("文章标题", "Article title")}
             />
           </div>
 
           <div>
-            <Label htmlFor="category">分类</Label>
+            <Label htmlFor="category">{tr("分类", "Category")}</Label>
             <Select value={categoryId} onValueChange={setCategoryId}>
               <SelectTrigger>
-                <SelectValue placeholder="选择分类" />
+                <SelectValue placeholder={tr("选择分类", "Choose a category")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="none">无分类</SelectItem>
+                <SelectItem value="none">{tr("无分类", "No category")}</SelectItem>
                 {categories?.map((category) => (
                   <SelectItem key={category.id} value={category.id}>
                     {category.name}
@@ -133,11 +136,11 @@ export default function ArticleEditor({ articleId, onSave, onCancel }: ArticleEd
       <div className="sticky bottom-0 bg-white p-4 border-t border-gray-200 flex justify-end gap-2 mt-4">
         {onCancel && (
           <Button type="button" variant="outline" onClick={onCancel}>
-            取消
+            {tr("取消", "Cancel")}
           </Button>
         )}
         <Button type="submit">
-          {articleId ? '更新' : '创建'}文章
+          {articleId ? tr("更新文章", "Update article") : tr("创建文章", "Create article")}
         </Button>
       </div>
     </form>

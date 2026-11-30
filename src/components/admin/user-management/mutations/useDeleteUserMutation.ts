@@ -2,6 +2,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { tr } from "@/i18n/lang";
 
 export const useDeleteUserMutation = () => {
   const queryClient = useQueryClient();
@@ -62,17 +63,17 @@ export const useDeleteUserMutation = () => {
         return userProfile;
       } catch (error: any) {
         console.error("Delete operation failed:", error);
-        throw new Error(error?.message || "删除用户失败");
+        throw new Error(error?.message || tr("删除用户失败", "Couldn't delete the user"));
       }
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['admin-users'] });
-      const userType = data.user_type === 'counselor' ? '顾问' : '学生';
-      toast.success(`${userType}${data.full_name ? ` ${data.full_name}` : ''} 已成功删除`);
+      const userType = data.user_type === 'counselor' ? tr('顾问', 'Counselor') : tr('学生', 'Student');
+      toast.success(tr(`${userType}${data.full_name ? ` ${data.full_name}` : ''} 已成功删除`, `${userType}${data.full_name ? ` ${data.full_name}` : ''} deleted`));
     },
     onError: (error: Error) => {
       console.error("Error deleting user:", error);
-      toast.error(error.message || "删除用户失败");
+      toast.error(error.message || tr("删除用户失败", "Couldn't delete the user"));
     },
   });
 };

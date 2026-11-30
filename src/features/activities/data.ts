@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { tr } from "@/i18n/lang";
 import { supabase } from "@/integrations/supabase/client";
 import { ACTIVITY_COLUMNS, type Activity } from "./model";
 
@@ -116,7 +117,7 @@ export async function assist(studentId: string, activity: ActivityDraft): Promis
   if (error) {
     // the function's own message, when there is one
     const msg = await (error as { context?: Response }).context?.json?.().then((b: { error?: string }) => b?.error).catch(() => null);
-    throw new Error(msg || "AI 暂时不可用，请稍后再试");
+    throw new Error(msg || tr("AI 暂时不可用，请稍后再试", "AI is unavailable right now. Please try again later."));
   }
   return data.suggestion as Suggestion;
 }
@@ -147,7 +148,7 @@ export async function parseActivities(studentId: string, text: string): Promise<
   const { data, error } = await supabase.functions.invoke("activity-assist", { body: { student_id: studentId, action: "parse", text } });
   if (error) {
     const msg = await (error as { context?: Response }).context?.json?.().then((b: { error?: string }) => b?.error).catch(() => null);
-    throw new Error(msg || "AI 暂时不可用，请稍后再试");
+    throw new Error(msg || tr("AI 暂时不可用，请稍后再试", "AI is unavailable right now. Please try again later."));
   }
   return (data?.entries ?? []) as ParsedEntry[];
 }
