@@ -1,6 +1,7 @@
 import { TODO_TITLE_COLUMNS, todoTitle, type BilingualTitle } from "@/shared/todoTitle";
 import { db, todayIso } from "@/features/counselor/plan/planData";
 import type { Owner } from "./meetings";
+import { type BilingualMeeting, MEETING_EN_COLUMNS, meetingText } from "@/shared/meetingText";
 
 /**
  * One task list per student, from two tables:
@@ -56,10 +57,16 @@ export async function loadTasksFor(studentIds: string[]): Promise<Map<string, Un
   const itemRows = (items || []) as (BilingualTitle & { id: string; student_id: string; meeting_id: string | null; owner: Owner; due_date: string | null; completed: boolean | null; todo_id: string | null })[];
   const meetingIds = [...new Set(itemRows.map((i) => i.meeting_id).filter(Boolean))] as string[];
   const { data: meetings } = meetingIds.length
-    ? await db.from("student_meetings").select("id, meeting_date, title").in("id", meetingIds)
+    ? await db.from("student_meetings").select(`id, meeting_date, title, summary, decision_list, ${MEETING_EN_COLUMNS}`).in("id", meetingIds)
     : { data: [] };
+  let siteLang = "zh";
+  try {
+    siteLang = window.localStorage.getItem("dreamplanner.lang") || "zh";
+  } catch {
+    // storage unavailable
+  }
   const meetingLabel = new Map(
-    ((meetings || []) as { id: string; meeting_date: string; title: string | null }[]).map((m) => [m.id, `${m.meeting_date.slice(5, 10).replace("-", "/")} ${m.title || ""}`.trim()]),
+    ((meetings || []) as (BilingualMeeting & { id: string; meeting_date: string })[]).map((m) => [m.id, `${m.meeting_date.slice(5, 10).replace("-", "/")} ${meetingText(m, siteLang).title || ""}`.trim()]),
   );
   const fromMeeting = new Map(itemRows.filter((i) => i.todo_id && i.meeting_id).map((i) => [i.todo_id as string, i.meeting_id as string]));
   const strip = (v: string) => v.replace(new RegExp(`^${KEYDATE_PREFIX}\\s*`, "u"), "");

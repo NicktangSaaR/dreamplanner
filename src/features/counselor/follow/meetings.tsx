@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import ReschedulePopover from "./ReschedulePopover";
 import { rescheduleTask } from "./followData";
 import { academicYear, currentQuarter, db, fmtDate, parseGoals, todayIso, type Goal, type QuarterKey } from "@/features/counselor/plan/planData";
+import { MEETING_EN_COLUMNS, meetingText } from "@/shared/meetingText";
 
 export type Owner = "student" | "counselor" | "parent";
 export type Task = BilingualTitle & { id: string; owner: Owner; due_date: string | null; completed: boolean; todo_id: string | null };
@@ -26,6 +27,11 @@ export type Meeting = {
   title: string | null;
   summary: string | null;
   decision_list: string[] | null;
+  title_en?: string | null;
+  summary_en?: string | null;
+  decision_list_en?: string[] | null;
+  en_source?: string | null;
+  content_source?: string | null;
   emailed_to: string[] | null;
   quarter: string | null;
   tasks: Task[];
@@ -42,7 +48,7 @@ export const useOwnerLabels = () => {
 
 /** All of a student's meetings (newest first) with their tasks and team notes. */
 export async function loadMeetings(studentId: string, limit?: number): Promise<Meeting[]> {
-  let q = db.from("student_meetings").select("id, meeting_date, title, summary, decision_list, emailed_to, quarter")
+  let q = db.from("student_meetings").select(`id, meeting_date, title, summary, decision_list, emailed_to, quarter, ${MEETING_EN_COLUMNS}`)
     .eq("student_id", studentId).order("meeting_date", { ascending: false });
   if (limit) q = q.limit(limit);
   const { data: ms, error } = await q;
@@ -81,18 +87,19 @@ export function MeetingBody({ meeting: m, onToggleTask, onDelete, onChanged }: {
   const { lang } = useLanguage();
   const L = (zh: string, en: string) => (lang === "zh" ? zh : en);
   const OWNER = useOwnerLabels();
+  const text = meetingText(m, lang);
   return (
     <div className="space-y-4 text-sm">
-      {m.summary && (
+      {text.summary && (
         <div>
           <p className="mb-1 text-xs font-medium text-muted-foreground">{L("会议摘要", "Summary")}</p>
-          <p className="whitespace-pre-wrap leading-relaxed">{m.summary}</p>
+          <p className="whitespace-pre-wrap leading-relaxed">{text.summary}</p>
         </div>
       )}
-      {(m.decision_list || []).length > 0 && (
+      {text.decisions.length > 0 && (
         <div>
           <p className="mb-1 text-xs font-medium text-muted-foreground">{L("决定事项", "Decisions")}</p>
-          <ul className="space-y-1">{(m.decision_list || []).map((d, i) => <li key={i} className="pl-4 before:-ml-3 before:mr-1.5 before:content-['•']">{d}</li>)}</ul>
+          <ul className="space-y-1">{text.decisions.map((d, i) => <li key={i} className="pl-4 before:-ml-3 before:mr-1.5 before:content-['•']">{d}</li>)}</ul>
         </div>
       )}
       {m.tasks.length > 0 && (

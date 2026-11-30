@@ -8,6 +8,8 @@
  * change; these functions never rely on the caller to filter.
  */
 import { parseGoals, type Goal, type QuarterKey } from "./planning";
+import { MEETING_EN_COLUMNS } from "./meetingText";
+import { TODO_TITLE_COLUMNS } from "./todoTitle";
 
 // The generated Supabase types don't cover the newer tables yet.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -32,7 +34,7 @@ export type PublishedReport = {
   created_at: string;
 };
 
-export type MeetingTask = { id: string; title: string; owner: "student" | "counselor" | "parent"; due_date: string | null; completed: boolean; todo_id: string | null };
+export type MeetingTask = { id: string; title: string; title_zh?: string | null; title_en?: string | null; title_source?: string | null; owner: "student" | "counselor" | "parent"; due_date: string | null; completed: boolean; todo_id: string | null };
 
 export type MeetingNote = {
   id: string;
@@ -40,6 +42,11 @@ export type MeetingNote = {
   title: string | null;
   summary: string | null;
   decision_list: string[] | null;
+  title_en?: string | null;
+  summary_en?: string | null;
+  decision_list_en?: string[] | null;
+  en_source?: string | null;
+  content_source?: string | null;
   tasks: MeetingTask[];
 };
 
@@ -84,14 +91,14 @@ export async function countMeetings(client: Client, studentId: string): Promise<
 export async function listMeetingNotes(client: Client, studentId: string): Promise<MeetingNote[]> {
   const { data } = await client
     .from("student_meetings")
-    .select("id, meeting_date, title, summary, decision_list")
+    .select(`id, meeting_date, title, summary, decision_list, ${MEETING_EN_COLUMNS}`)
     .eq("student_id", studentId)
     .order("meeting_date", { ascending: false });
   const list = (data || []) as Omit<MeetingNote, "tasks">[];
   if (!list.length) return [];
   const { data: items } = await client
     .from("meeting_action_items")
-    .select("id, meeting_id, title, owner, due_date, completed, todo_id, created_at")
+    .select(`id, meeting_id, ${TODO_TITLE_COLUMNS}, owner, due_date, completed, todo_id, created_at`)
     .in("meeting_id", list.map((m) => m.id))
     .order("created_at");
   const rows = (items || []) as (MeetingTask & { meeting_id: string })[];

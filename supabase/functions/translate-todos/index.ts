@@ -4,7 +4,10 @@
 // Also English names for interview question banks (table "mock_interview_questions"):
 // a Chinese title/description gets title_en/description_en.
 //
-// POST { table?: "todos" | "meeting_action_items" | "mock_interview_questions", ids?: string[], backfill?: boolean }
+// And English meeting notes (table "student_meetings"): a Chinese title,
+// summary or decision list gets title_en/summary_en/decision_list_en.
+//
+// POST { table?: "todos" | "meeting_action_items" | "mock_interview_questions" | "student_meetings", ids?: string[], backfill?: boolean }
 //   header x-cron-secret: CRON_SECRET
 //   ids: translate these rows; backfill: the next batch still missing a translation.
 //   table defaults to todos (meeting_action_items holds the counselor's own tasks).
@@ -101,6 +104,60 @@ async function translateBanks(db: any, ids: string[], key: string) {
   return translated;
 }
 
+const MEETING_SYSTEM = `You translate meeting notes from a university-admissions counseling platform from Chinese into natural, clear English for the student and their parents.
+Rules: keep the meaning exact and the tone plain; keep school, program, exam, competition and course names in their usual English form (Common App, SAT, AP Calculus BC, UBC, 多大 = UofT); keep numbers, dates, scores and line breaks; keep any English text as it is; don't add or drop information.
+Return only JSON: {"title":"…","summary":"…","decisions":["…"]} — decisions has one entry per input decision, in order; use "" for an empty input.`;
+
+type MeetingRow = { id: string; title: string | null; summary: string | null; decision_list: unknown; content_source: string; en_source: string | null };
+
+/** English meeting notes for notes written in Chinese. */
+// deno-lint-ignore no-explicit-any
+async function translateMeetings(db: any, ids: string[], key: string) {
+  let q = db.from("student_meetings").select("id, title, summary, decision_list, content_source, en_source");
+  q = ids.length ? q.in("id", ids) : q.order("meeting_date", { ascending: false }).limit(100);
+  const { data, error } = await q;
+  if (error) throw error;
+  const todo = ((data ?? []) as MeetingRow[]).filter((r) => CJK.test(r.content_source) && r.en_source !== r.content_source);
+  let translated = 0;
+  for (const row of todo) {
+    const decisions = Array.isArray(row.decision_list) ? row.decision_list.map((d) => String(d ?? "")) : [];
+    const res = await fetch("https://api.deepseek.com/v1/chat/completions", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "deepseek-chat", temperature: 0.1, response_format: { type: "json_object" },
+        messages: [
+          { role: "system", content: MEETING_SYSTEM },
+          { role: "user", content: JSON.stringify({ title: row.title ?? "", summary: row.summary ?? "", decisions }) },
+        ],
+      }),
+    });
+    if (!res.ok) {
+      console.error("translate meetings", res.status, (await res.text()).slice(0, 200));
+      continue;
+    }
+    const out = await res.json();
+    let parsed: { title?: unknown; summary?: unknown; decisions?: unknown } = {};
+    try {
+      parsed = JSON.parse(out.choices?.[0]?.message?.content || "{}");
+    } catch {
+      continue;
+    }
+    const en = Array.isArray(parsed.decisions) ? parsed.decisions.map((d) => String(d ?? "").trim()) : [];
+    if (en.length !== decisions.length) continue;
+    // only if nobody edited it meanwhile
+    const { error: upErr } = await db.from("student_meetings").update({
+      title_en: row.title ? String(parsed.title ?? "").trim() || null : null,
+      summary_en: row.summary ? String(parsed.summary ?? "").trim() || null : null,
+      decision_list_en: decisions.length ? en : null,
+      en_source: row.content_source,
+    }).eq("id", row.id).eq("content_source", row.content_source);
+    if (upErr) console.error("translate meetings update", upErr);
+    else translated++;
+  }
+  return translated;
+}
+
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "method not allowed" }, 405);
   const secret = Deno.env.get("CRON_SECRET");
@@ -109,6 +166,15 @@ Deno.serve(async (req) => {
   if (!key) return json({ error: "AI not configured" }, 500);
 
   const body = await req.json().catch(() => ({}));
+  if (body.table === "student_meetings") {
+    const meetingIds: string[] = Array.isArray(body.ids) ? body.ids.filter((x: unknown) => typeof x === "string").slice(0, 100) : [];
+    const meetingDb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+    try {
+      return json({ translated: await translateMeetings(meetingDb, meetingIds, key) });
+    } catch (e) {
+      return json({ error: String(e) }, 500);
+    }
+  }
   if (body.table === "mock_interview_questions") {
     const bankIds: string[] = Array.isArray(body.ids) ? body.ids.filter((x: unknown) => typeof x === "string").slice(0, 200) : [];
     const bankDb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
