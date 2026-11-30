@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { cn } from "@/lib/utils";
 import { db, fmtDate } from "@/features/counselor/plan/planData";
+import { meetingText } from "@/shared/meetingText";
 import { MeetingBody, RecordMeetingDialog, loadMeetings, toggleMeetingTask, type Meeting } from "./meetings";
 
 /** All meetings with this student, newest first. The student sees the summaries read-only. */
@@ -58,7 +59,7 @@ export default function MeetingLog({ studentId }: { studentId: string }) {
                 <li key={m.id} className="rounded-md border bg-card">
                   <button className="flex w-full items-center gap-3 px-4 py-3 text-left" onClick={() => setOpenId(open ? "" : m.id)} aria-expanded={open}>
                     <span className="w-24 shrink-0 text-xs text-muted-foreground">{fmtDate(m.meeting_date, lang)}</span>
-                    <span className="min-w-0 flex-1 truncate text-sm font-medium">{m.title || L("会议", "Meeting")}</span>
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium">{meetingText(m, lang).title || L("会议", "Meeting")}</span>
                     {m.tasks.length > 0 && <span className="shrink-0 text-xs text-muted-foreground">{L("任务", "Tasks")} {m.tasks.filter((t) => t.completed).length}/{m.tasks.length}</span>}
                     <ChevronDown className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")} />
                   </button>

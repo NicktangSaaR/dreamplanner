@@ -9,6 +9,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { cn } from "@/lib/utils";
 import { listMeetingNotes, listPublishedReports } from "@/shared/studentApi";
+import { meetingText } from "@/shared/meetingText";
+import { todoTitle } from "@/shared/todoTitle";
 
 /**
  * Read-only views for the student: meeting summaries and published reports.
@@ -59,20 +61,21 @@ export default function StudentRecordsSheet({
               <ul className="space-y-2">
                 {meetings.data.map((m) => {
                   const open = shown === m.id;
+                  const text = meetingText(m, lang);
                   return (
                     <li key={m.id} className="rounded-md border bg-card">
                       <button className="flex w-full items-center gap-3 px-4 py-3 text-left" onClick={() => setOpenId(open ? "" : m.id)} aria-expanded={open}>
                         <ChevronDown className={cn("h-4 w-4 shrink-0 transition-transform", open && "rotate-180")} />
                         <span className="w-24 shrink-0 text-xs text-muted-foreground">{dateFmt(m.meeting_date)}</span>
-                        <span className="min-w-0 flex-1 truncate text-sm font-medium">{m.title || L("会议", "Meeting")}</span>
+                        <span className="min-w-0 flex-1 truncate text-sm font-medium">{text.title || L("会议", "Meeting")}</span>
                       </button>
                       {open && (
                         <div className="space-y-4 border-t px-4 py-4 text-sm">
-                          {m.summary && <p className="whitespace-pre-wrap leading-relaxed">{m.summary}</p>}
-                          {(m.decision_list || []).length > 0 && (
+                          {text.summary && <p className="whitespace-pre-wrap leading-relaxed">{text.summary}</p>}
+                          {text.decisions.length > 0 && (
                             <div>
                               <p className="mb-1 text-xs font-medium text-muted-foreground">{L("决定事项", "Decisions")}</p>
-                              <ul className="list-disc space-y-1 pl-5">{(m.decision_list || []).map((d, i) => <li key={i}>{d}</li>)}</ul>
+                              <ul className="list-disc space-y-1 pl-5">{text.decisions.map((d, i) => <li key={i}>{d}</li>)}</ul>
                             </div>
                           )}
                           {m.tasks.length > 0 && (
@@ -82,7 +85,7 @@ export default function StudentRecordsSheet({
                                 {m.tasks.map((t) => (
                                   <li key={t.id} className="flex items-center gap-3 px-3 py-2">
                                     {t.completed ? <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" /> : <Circle className="h-4 w-4 shrink-0 text-muted-foreground" />}
-                                    <span className={cn("min-w-0 flex-1", t.completed && "text-muted-foreground line-through")}>{t.title}</span>
+                                    <span className={cn("min-w-0 flex-1", t.completed && "text-muted-foreground line-through")}>{todoTitle(t, lang)}</span>
                                     <Badge variant="outline" className="font-normal">{owner(t.owner)}</Badge>
                                     {t.due_date && <span className="text-xs text-muted-foreground">{t.due_date}</span>}
                                   </li>
