@@ -31,14 +31,23 @@ export function useBankQuestions() {
   return useQuery({
     queryKey: ["mi-bank-questions"],
     queryFn: async (): Promise<Record<string, BankQuestion[]>> => {
-      const { data, error } = await db
-        .from("mock_interview_bank_questions")
-        .select(QUESTION_COLUMNS)
-        .order("sort_order")
-        .order("created_at");
-      if (error) throw error;
+      // The API returns at most 1,000 rows per request, so read the questions page by page.
+      const PAGE = 1000;
+      const rows: BankQuestion[] = [];
+      for (let from = 0; ; from += PAGE) {
+        const { data, error } = await db
+          .from("mock_interview_bank_questions")
+          .select(QUESTION_COLUMNS)
+          .order("sort_order")
+          .order("created_at")
+          .order("id")
+          .range(from, from + PAGE - 1);
+        if (error) throw error;
+        rows.push(...((data ?? []) as BankQuestion[]));
+        if (!data || data.length < PAGE) break;
+      }
       const byBank: Record<string, BankQuestion[]> = {};
-      for (const q of (data ?? []) as BankQuestion[]) {
+      for (const q of rows) {
         (byBank[q.bank_id] ??= []).push(q);
       }
       return byBank;
