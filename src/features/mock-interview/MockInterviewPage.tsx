@@ -27,8 +27,8 @@ function loadSettings(): SessionSettings {
 
 type Stage =
   | { name: "setup" }
-  | { name: "interview"; questions: SessionQuestion[]; run: number; meta: SessionMeta }
-  | { name: "review"; questions: SessionQuestion[]; answers: Answer[]; meta: SessionMeta };
+  | { name: "interview"; questions: SessionQuestion[]; run: number; meta: SessionMeta; redraw?: () => SessionQuestion[] }
+  | { name: "review"; questions: SessionQuestion[]; answers: Answer[]; meta: SessionMeta; redraw?: () => SessionQuestion[] };
 
 export default function MockInterviewPage() {
   const navigate = useNavigate();
@@ -40,10 +40,10 @@ export default function MockInterviewPage() {
   const [stage, setStage] = useState<Stage>({ name: "setup" });
   // The record of the current run (for the student's counselors), if it could be created.
   const sessionId = useRef<Promise<string | null> | null>(null);
-  const begin = (questions: SessionQuestion[], meta: SessionMeta) => {
+  const begin = (questions: SessionQuestion[], meta: SessionMeta, redraw?: () => SessionQuestion[]) => {
     // Counselors practising (or coaching) aren't students: nothing to log.
     sessionId.current = access.staff ? null : startSession(meta, questions);
-    setStage({ name: "interview", questions, run: Date.now(), meta });
+    setStage({ name: "interview", questions, run: Date.now(), meta, redraw });
   };
   const log = (questions: SessionQuestion[], answers: Answer[], status?: "completed" | "exited") => {
     const pending = sessionId.current;
@@ -111,10 +111,10 @@ export default function MockInterviewPage() {
           initialSettings={settings}
           initialSelection={selection}
           staff={access.staff}
-          onStart={(questions, s, sel, meta) => {
+          onStart={(questions, s, sel, meta, redraw) => {
             setSettings(s);
             setSelection(sel);
-            begin(questions, meta);
+            begin(questions, meta, redraw);
           }}
         />
       )}
@@ -130,7 +130,7 @@ export default function MockInterviewPage() {
           }}
           onFinish={(answers) => {
             log(stage.questions, answers, "completed");
-            setStage({ name: "review", questions: stage.questions, answers, meta: stage.meta });
+            setStage({ name: "review", questions: stage.questions, answers, meta: stage.meta, redraw: stage.redraw });
           }}
         />
       )}
@@ -140,8 +140,14 @@ export default function MockInterviewPage() {
           settings={settings}
           onAgain={() => {
             discard(stage.answers);
-            begin(stage.questions, stage.meta);
+            begin(stage.questions, stage.meta, stage.redraw);
           }}
+          onNewRound={stage.redraw ? () => {
+            const next = stage.redraw!();
+            if (!next.length) return;
+            discard(stage.answers);
+            begin(next, stage.meta, stage.redraw);
+          } : undefined}
           onBackToSetup={() => {
             discard(stage.answers);
             setStage({ name: "setup" });
