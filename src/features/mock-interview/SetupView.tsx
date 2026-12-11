@@ -26,7 +26,8 @@ interface Props {
   initialSelection: string[];
   /** Counselor or admin: starts in custom practice, without recording. */
   staff?: boolean;
-  onStart: (questions: SessionQuestion[], settings: SessionSettings, selection: string[], meta: SessionMeta) => void;
+  /** `redraw` (random draws only) draws a fresh set of questions for another round. */
+  onStart: (questions: SessionQuestion[], settings: SessionSettings, selection: string[], meta: SessionMeta, redraw?: () => SessionQuestion[]) => void;
 }
 
 type Mode = "simulation" | "practice";
@@ -151,10 +152,15 @@ export default function SetupView({ userId, initialSettings, staff = false, onSt
       const drawn = drawFromBlueprint(sim, bankQuestions, recentQuestionKeys());
       if (!drawn.length) return;
       rememberQuestions(drawn.filter((q) => !q.followUp).map((q) => q.key));
+      const redraw = () => {
+        const next = drawFromBlueprint(sim, bankQuestions, recentQuestionKeys());
+        rememberQuestions(next.filter((q) => !q.followUp).map((q) => q.key));
+        return next;
+      };
       onStart(drawn, { school: sim.school || "", program: sim.program || "", retakes: sim.sim_retakes, shuffle: false, record }, [], {
         mode: "simulation",
         title: [sim.school, sim.program].filter(Boolean).join(" · ") || sim.title,
-      });
+      }, redraw);
       return;
     }
     let qs: SessionQuestion[];
@@ -168,10 +174,19 @@ export default function SetupView({ userId, initialSettings, staff = false, onSt
       toast.error(t("mi.selectAtLeastOne"));
       return;
     }
+    const source = poolQuestions;
+    const count = randomCount;
+    const redraw = pick === "random"
+      ? () => {
+          const next = drawRandom(source, count, recentQuestionKeys());
+          rememberQuestions(next.map((q) => q.key));
+          return expandFollowUps(withTiming(next));
+        }
+      : undefined;
     onStart(expandFollowUps(withTiming(qs)), { school, program, retakes, shuffle: false, record }, qs.map((q) => q.key), {
       mode: "practice",
       title: pool === ALL ? "" : pool === MINE ? t("mi.tabMine") : poolTitle[pool] || "",
-    });
+    }, redraw);
   };
 
   const handleAdd = async () => {

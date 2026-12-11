@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Download, FolderDown, Loader2 } from "lucide-react";
+import { Download, FolderDown, Home, Loader2, RotateCcw, Shuffle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
@@ -12,6 +12,8 @@ interface Props {
   answers: Answer[];
   settings: SessionSettings;
   onAgain: () => void;
+  /** Another round with freshly drawn questions (random draws only). */
+  onNewRound?: () => void;
   onBackToSetup: () => void;
 }
 
@@ -33,7 +35,7 @@ function stamp() {
   return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
 }
 
-export default function ReviewView({ answers, settings, onAgain, onBackToSetup }: Props) {
+export default function ReviewView({ answers, settings, onAgain, onNewRound, onBackToSetup }: Props) {
   const { t } = useLanguage();
   // Self-assessment stays in this page only; nothing is saved or sent.
   const [notes, setNotes] = useState<Record<string, string>>({});
@@ -108,11 +110,32 @@ export default function ReviewView({ answers, settings, onAgain, onBackToSetup }
     }
   };
 
+  /** End of a round: go again (same or new questions) or back to the mock interview home. */
+  const roundActions = (className: string) => (
+    <div className={`${className} flex flex-wrap gap-3`}>
+      <Button onClick={confirmLeave(onAgain)}>
+        <RotateCcw className="mr-1.5 h-4 w-4" />
+        {t("mi.practiceAgain")}
+      </Button>
+      {onNewRound && (
+        <Button variant="outline" onClick={confirmLeave(onNewRound)}>
+          <Shuffle className="mr-1.5 h-4 w-4" />
+          {t("mi8.newRound")}
+        </Button>
+      )}
+      <Button variant="outline" onClick={confirmLeave(onBackToSetup)}>
+        <Home className="mr-1.5 h-4 w-4" />
+        {t("mi.backToSetup")}
+      </Button>
+    </div>
+  );
+
   return (
     <div className="pb-16">
       <header className="max-w-3xl">
         <h1 className="font-serif text-3xl font-bold text-pine">{t("mi.reviewTitle")}</h1>
         <p className="mt-3 leading-relaxed text-muted-foreground">{t("mi.reviewBody")}</p>
+        {roundActions("mt-5")}
         {videoIdx.length > 0 && (
           <div className="mt-5 flex flex-wrap items-center gap-3 rounded-md border border-primary/30 bg-primary/5 p-4">
             <Button onClick={downloadAll} disabled={zipping}>
@@ -187,10 +210,7 @@ export default function ReviewView({ answers, settings, onAgain, onBackToSetup }
         ))}
       </ol>
 
-      <div className="mt-8 flex flex-wrap gap-3">
-        <Button onClick={confirmLeave(onAgain)}>{t("mi.practiceAgain")}</Button>
-        <Button variant="outline" onClick={confirmLeave(onBackToSetup)}>{t("mi.backToSetup")}</Button>
-      </div>
+      {roundActions("mt-8")}
     </div>
   );
 }

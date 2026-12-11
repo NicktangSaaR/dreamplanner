@@ -147,11 +147,57 @@ export default function InterviewRunner({ questions, settings, onFinish, onExit,
   // ------------------------------------------------------------- timer ---
   useEffect(() => {
     if (endsAt === null) return;
-    const id = window.setInterval(() => setNow(Date.now()), 200);
+    const id = window.setInterval(() => setNow(Date.now()), 100);
     return () => window.clearInterval(id);
   }, [endsAt]);
 
   const remaining = endsAt === null ? 0 : Math.max(0, (endsAt - now) / 1000);
+
+  // ------------------------------------------------- 3-2-1 countdown ---
+  // The last 3 seconds of preparation count down on screen, with a beep each second.
+  // It is part of the prep time, not added to it.
+  const audioRef = useRef<AudioContext | null>(null);
+  const unlockAudio = () => {
+    try {
+      const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!Ctx) return;
+      audioRef.current ??= new Ctx();
+      void audioRef.current.resume();
+    } catch {
+      // No sound; the on-screen countdown still shows.
+    }
+  };
+  const beep = () => {
+    const ctx = audioRef.current;
+    if (!ctx) return;
+    try {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = 880;
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.3, ctx.currentTime + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.18);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.2);
+    } catch {
+      // ignore
+    }
+  };
+  useEffect(() => () => void audioRef.current?.close().catch(() => undefined), []);
+  const countdown = phase === "prep" && endsAt !== null && remaining > 0 && remaining <= 3 ? Math.ceil(remaining) : null;
+  const lastBeep = useRef<number | null>(null);
+  useEffect(() => {
+    if (countdown === null) {
+      lastBeep.current = null;
+      return;
+    }
+    if (countdown !== lastBeep.current) {
+      lastBeep.current = countdown;
+      beep();
+    }
+  }, [countdown]);
 
   // -------------------------------------------------------- recording ---
   const startRecording = () => {
@@ -410,6 +456,12 @@ export default function InterviewRunner({ questions, settings, onFinish, onExit,
                   {camera === "pending" ? "…" : camera === "skipped" ? (recordOn ? t("mi.noRecordingNote") : t("mi5.practiceNote")) : cameraMessage[camera as keyof typeof cameraMessage]}
                 </div>
               )}
+              {countdown !== null && (
+                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center bg-black/80 text-white" aria-live="assertive">
+                  <span key={countdown} className="font-serif text-8xl font-bold tabular-nums animate-in zoom-in-50 fade-in duration-300">{countdown}</span>
+                  <span className="mt-2 text-sm font-medium">{t(isWritten ? "mi8.writeSoon" : "mi8.answerSoon")}</span>
+                </div>
+              )}
               {phase === "answer" && !isWritten && camera === "ready" && (
                 <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold text-white">
                   <span className="h-2 w-2 animate-pulse rounded-full bg-red-500" /> REC
@@ -439,7 +491,7 @@ export default function InterviewRunner({ questions, settings, onFinish, onExit,
                   {cameraProblem && (
                     <Button variant="ghost" onClick={() => setCamera("skipped")}>{t("mi.continueWithoutCamera")}</Button>
                   )}
-                  <Button onClick={() => setStarted(true)} disabled={camera === "pending" || cameraProblem}>
+                  <Button onClick={() => { unlockAudio(); setStarted(true); }} disabled={camera === "pending" || cameraProblem}>
                     {t("mi.begin")}
                   </Button>
                 </>
