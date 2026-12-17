@@ -158,9 +158,15 @@ export default function ReviewView({ answers, settings, onAgain, onNewRound, onB
                 {a.question.followUp && <span className="text-brass">{t("mi.followUpOf", { n: a.question.followUp.n, total: a.question.followUp.total })} · </span>}
                 {a.question.type === "written" ? t("mi.written") : t("mi.video")}
               </div>
-              <p className="mt-2 font-serif text-lg leading-relaxed">
+              <p className="mt-2 whitespace-pre-line font-serif text-lg leading-relaxed">
                 {fillPlaceholders(a.question.text, settings.school, settings.program)}
               </p>
+              {a.question.reference && (
+                <details className="mt-3 rounded-md border border-brass/40 bg-brass/5 px-4 py-2 text-sm">
+                  <summary className="cursor-pointer font-medium text-brass">{t("mi9.reference")}</summary>
+                  <p className="mt-2 whitespace-pre-line leading-relaxed">{a.question.reference}</p>
+                </details>
+              )}
             </div>
             <div className="grid gap-6 p-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
               <div>

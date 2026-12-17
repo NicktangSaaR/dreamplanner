@@ -241,6 +241,11 @@ export default function InterviewRunner({ questions, settings, onFinish, onExit,
 
   /** Read the question aloud twice, then start the prep countdown. */
   const startReading = () => {
+    // Written questions (maths, multiple choice, essays) are read on screen, not aloud.
+    if (question.type === "written") {
+      startPrep();
+      return;
+    }
     setEndsAt(null);
     setPhase("reading");
     setReading(1);
@@ -414,7 +419,7 @@ export default function InterviewRunner({ questions, settings, onFinish, onExit,
                   <blockquote className="mt-3 border-l-4 border-brass pl-4 font-serif text-xl leading-relaxed text-foreground sm:text-2xl">{m[2]}</blockquote>
                 </>
               ) : (
-                <p className="mt-3 font-serif text-xl leading-relaxed text-foreground sm:text-2xl">{text}</p>
+                <p className="mt-3 whitespace-pre-line font-serif text-xl leading-relaxed text-foreground sm:text-2xl">{text}</p>
               );
             })()
           )}
