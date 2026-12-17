@@ -111,6 +111,8 @@ export interface SessionQuestion {
   linkedTiming?: { prep?: number | null; response?: number | null };
   /** Set on a follow-up: the main question it follows, and which follow-up it is. `linked` = counts as its own question. */
   followUp?: { of: string; n: number; total: number; linked?: boolean };
+  /** Reference answer (the bank question's description), shown only on the review page. */
+  reference?: string;
 }
 
 /** A bank question's material for a session question. */
@@ -301,6 +303,7 @@ export function drawFromBlueprint(
         linkedFollowUps: !!q.follow_up_linked,
         linkedTiming: { prep: q.follow_up_prep, response: q.follow_up_response },
         ...materialOf(q),
+        ...(q.description?.trim() ? { reference: q.description.trim() } : {}),
       });
     }
   }
